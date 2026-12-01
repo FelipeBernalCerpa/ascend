@@ -203,6 +203,7 @@ const FOODS = [
   FD('pollo_frito', 'Pollo apanado o frito', 0, [260, 24.8, 9, 0.5, 0.3, 13.2, 3.5, 275], [['presa', 140]], '', 'pollo broaster'),
   FD('res', 'Carne de res magra, asada', 0, [190, 29, 0, 0, 0, 7.5, 2.9, 60], [['porción', 100], ['bistec mediano', 120]], '', 'carne bistec lomo sobrebarriga'),
   FD('molida', 'Carne molida (90/10), cocida', 0, [217, 26.1, 0, 0, 0, 11.8, 4.6, 76], [['½ taza', 60], ['porción', 100]], '', 'carne'),
+  FD('carne_desmechada', 'Carne desmechada sin salsa', 0, [215, 28, 0, 0, 0, 11, 4.3, 300], [['porción', 100], ['⅓ taza', 60]], '', 'mechada ropa vieja res desmenuzada'),
   FD('cerdo', 'Lomo de cerdo, asado', 0, [143, 26, 0, 0, 0, 3.5, 1.2, 57], [['porción', 100]], '', 'cerdo chuleta'),
   FD('tilapia', 'Tilapia o mojarra, cocida', 0, [128, 26.2, 0, 0, 0, 2.7, 0.9, 56], [['filete', 120]], '', 'pescado'),
   FD('salmon', 'Salmón, cocido', 0, [206, 22.1, 0, 0, 0, 12.4, 2.5, 61], [['filete', 120]], '', 'pescado'),
@@ -317,6 +318,7 @@ const FOODS = [
   FD('jugo_naranja', 'Jugo de naranja natural', 6, [45, 0.7, 10.4, 8.4, 0.2, 0.2, 0, 1], [['vaso', 240]], 'l', ''),
   FD('jugo_agua', 'Jugo de fruta en agua, con azúcar', 6, [40, 0.2, 10, 9.5, 0.4, 0.1, 0, 2], [['vaso', 250]], 'al', 'mora lulo maracuya'),
   FD('jugo_leche', 'Jugo de fruta en leche, con azúcar', 6, [75, 2.2, 11.5, 10.5, 0.4, 2.2, 1.3, 30], [['vaso', 250]], 'al', 'batido'),
+  FD('jugo_granadilla', 'Jugo de granadilla (pulpa natural)', 6, [66, 2.2, 13, 11, 2.5, 0.4, 0, 20], [['2 granadillas (pulpa)', 120], ['vaso', 200]], 'l', 'granadilla jugo natural sin azucar'),
   FD('gaseosa', 'Gaseosa', 6, [42, 0, 10.6, 10.6, 0, 0, 0, 4], [['lata (355 ml)', 355], ['vaso', 250]], 'l', 'refresco cola soda'),
   FD('hidratante', 'Bebida hidratante', 6, [24, 0, 6.1, 5.8, 0, 0, 0, 46], [['botella (500 ml)', 500]], 'al', 'suero deportiva'),
 
