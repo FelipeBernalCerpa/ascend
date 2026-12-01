@@ -12,6 +12,17 @@ function saveRecipe() {
   closeSheet();
   toast('Guardada: ' + data.name + '. La encuentras en Agregar.');
 }
+/* aplicar una plantilla/comida frecuente a un día: mete sus alimentos sueltos para poder ajustarlos */
+function applyRecipe(recId, meal) {
+  if (S.readonly || !S.daysLoaded) return;
+  const r = S.recipes.find(x => x.id === recId);
+  if (!r || !Array.isArray(r.items) || !r.items.length) return;
+  const m = meal || guessMeal();
+  const now = Date.now();
+  const entries = r.items.map(e => ({ id: uid(), m, name: e.name, src: e.src, ref: e.ref, amt: e.amt, u: e.u, g: e.g, l: e.l ? 1 : 0, n: e.n, at: now }));
+  const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
+  if (ok) { closeSheet(); renderHoy(['food', 'meters', 'act']); toast('Aplicada: ' + r.name + ' (' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '). Ya puedes ajustar.'); }
+}
 function submitEx(custom) {
   const st = S.sheet;
   if (!st || S.readonly) return;
@@ -276,6 +287,7 @@ function extClick(act, el, id) {
       openSheet({ kind: 'food', step: 'search', meal: el.dataset.meal || guessMeal(), q: '' });
       return;
     case 'food-repeat': repeatMeal(el.dataset.meal); return;
+    case 'rec-apply': applyRecipe(el.dataset.ref, el.dataset.meal); return;
     case 'rec-new': {
       const items = (getDay(S.viewKey).food || []).filter(e => e.m === el.dataset.meal);
       if (!items.length || S.readonly || !S.loaded.recipes) return;

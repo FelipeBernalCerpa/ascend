@@ -185,6 +185,14 @@ function resMeta(f) {
 function resBtn(f) {
   return '<button type="button" class="fres" data-act="sh-pick" data-src="' + f.src + '" data-ref="' + esc(f.id) + '"><span class="fres-n">' + esc(f.name) + (f.brand ? ' <small>' + esc(f.brand) + '</small>' : '') + '</span><span class="fres-m">' + esc(resMeta(f)) + '</span></button>';
 }
+/* fila de plantilla: toca el nombre para verla, o «Aplicar sueltos» para meter sus alimentos al día */
+function recApplyRowHTML(r, meal) {
+  const f = recipeFood(r.id);
+  if (!f) return '';
+  const n = Array.isArray(r.items) ? r.items.length : 0;
+  return '<div class="fres-row">' + resBtn(f) +
+    '<button type="button" class="btn sm fres-apply" data-act="rec-apply" data-ref="' + esc(r.id) + '" data-meal="' + esc(meal || '') + '"' + (S.readonly || !S.daysLoaded ? ' disabled' : '') + ' title="Mete ' + n + ' alimentos sueltos para ajustar">Aplicar sueltos</button></div>';
+}
 function offHitBtn(h) {
   const meta = [h.qty, h.kcal != null ? fmtInt(h.kcal) + ' kcal por 100 g' : ''].filter(Boolean).join(' · ') || 'Toca para ver la tabla nutricional';
   return '<button type="button" class="fres" data-act="sh-offpick" data-code="' + esc(h.code) + '"><span class="fres-n">' + esc(h.name) + (h.brand ? ' <small>' + esc(h.brand) + '</small>' : '') + '</span><span class="fres-m">' + esc(meta) + '</span></button>';
@@ -208,8 +216,8 @@ function foodResultsHTML(st) {
     let h = '';
     const rec = recentFoods();
     if (rec.length) h += '<p class="sh-sec">Recientes</p>' + list(rec);
-    const mineR = S.recipes.slice().sort(byCreated).map(r => recipeFood(r.id)).filter(Boolean);
-    if (mineR.length) h += '<p class="sh-sec">Tus comidas frecuentes</p>' + list(mineR);
+    const myRecs = S.recipes.slice().sort(byCreated);
+    if (myRecs.length) h += '<p class="sh-sec">Tus plantillas · comidas frecuentes</p><div class="fres-list">' + myRecs.map(r => recApplyRowHTML(r, st.meal)).filter(Boolean).join('') + '</div>';
     h += '<p class="sh-sec">Combinaciones listas</p>' + RECIPE_GROUPS.map(g => {
       const items = BUILTIN_RECIPES.filter(b => b.g === g.k).map(b => recipeFood(b.id)).filter(Boolean);
       return items.length ? '<details class="cat"><summary>' + esc(g.label) + ' <small>' + items.length + '</small></summary>' + list(items) + '</details>' : '';

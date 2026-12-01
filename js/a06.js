@@ -333,7 +333,8 @@ function medsHTML(c) {
     '<div class="slot"><div class="slot-h"><span class="slot-name">' + esc(S.settings.slots[g.slot].name) + '</span><span class="slot-time">' + fmtHM(g.hm) + '</span></div>' +
     g.items.map(x => doseHTML(c, x, recs[x.key])).join('') + '</div>'
   ).join('');
-  return wrap(head(taken + ' de ' + doses.length) + body + '<p class="hint">Si se te olvida una toma y ya casi toca la siguiente, sáltala. Nunca dobles.</p>');
+  const allBtn = (doses.length > 1 && taken < doses.length && !S.readonly) ? '<button type="button" class="btn sm" id="meds-all" data-act="dose-all" style="margin:2px 0 10px">Marcar todas como tomadas</button>' : '';
+  return wrap(head(taken + ' de ' + doses.length) + allBtn + body + '<p class="hint">Si se te olvida una toma y ya casi toca la siguiente, sáltala. Nunca dobles.</p>');
 }
 function doseHTML(c, x, rec) {
   const st = doseState(c.k, x, rec);

@@ -626,3 +626,8 @@ details.cat summary small{font-family:var(--f-mono);color:var(--muted);font-weig
 .hl-name{font-weight:600;color:var(--fg)}
 .hl-days{font-family:var(--f-mono);font-size:.82em;color:var(--muted);letter-spacing:.06em}
 .hl-form{margin:6px 0 2px}
+
+/* fila de plantilla de comida (buscador) */
+.fres-row{display:flex;align-items:stretch;gap:8px}
+.fres-row .fres{flex:1;min-width:0}
+.fres-row .fres-apply{flex:0 0 auto;align-self:center;white-space:nowrap}

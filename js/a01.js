@@ -101,7 +101,7 @@ const GUIDE_SECTIONS = [
   { k: 'meals', label: 'Por comida' },
   { k: 'avoid', label: 'Evitar' }
 ];
-const MAX_HABITS = 30, MAX_GUIDE = 40, MAX_CHAT = 40, MAX_SHOP = 60;
+const MAX_HABITS = 999, MAX_GUIDE = 40, MAX_CHAT = 40, MAX_SHOP = 60;
 const MEALS = [
   { k: 'desayuno', label: 'Desayuno' },
   { k: 'onces', label: 'Onces' },

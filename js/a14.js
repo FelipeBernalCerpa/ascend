@@ -85,6 +85,7 @@ function onClick(e) {
     case 'day-today': S.viewKey = todayKey(); renderHoy(); break;
     case 'goto-day': S.viewKey = el.dataset.day; ensureDay(S.viewKey); setTab('hoy'); break;
     case 'dose': doseAction(el.dataset.op, el.dataset.key, el.dataset.hm, el); break;
+    case 'dose-all': doseAllTaken(); break;
     case 'water':
       if (mutDay(S.viewKey, d => { d.water = (d.water || []).concat(Number(el.dataset.ml) || 0); })) renderHoy(['water', 'meters']);
       break;

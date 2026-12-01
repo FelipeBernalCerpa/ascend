@@ -253,6 +253,20 @@ function confirmOrDo(tag, fn, rerender) {
 }
 
 /* ---------- acciones ---------- */
+function doseAllTaken() {
+  const k = S.viewKey;
+  if (S.readonly) return;
+  const doses = dosesFor(k);
+  if (!doses.length) return;
+  const ok = mutDay(k, d => {
+    d.meds = Object.assign({}, d.meds);
+    for (const x of doses) {
+      if (d.meds[x.key] && d.meds[x.key].s === 'taken') continue;
+      d.meds[x.key] = { s: 'taken', at: k === todayKey() ? Date.now() : atMin(k, hm2min(x.hm)).getTime() };
+    }
+  });
+  if (ok) { renderHoy(['meds', 'meters']); toast('Listo: todas marcadas como tomadas.'); }
+}
 function doseAction(op, key, hm, btnEl) {
   const k = S.viewKey;
   const hadFocus = document.activeElement === btnEl;
