@@ -318,7 +318,7 @@ const FOODS = [
   FD('jugo_naranja', 'Jugo de naranja natural', 6, [45, 0.7, 10.4, 8.4, 0.2, 0.2, 0, 1], [['vaso', 240]], 'l', ''),
   FD('jugo_agua', 'Jugo de fruta en agua, con azúcar', 6, [40, 0.2, 10, 9.5, 0.4, 0.1, 0, 2], [['vaso', 250]], 'al', 'mora lulo maracuya'),
   FD('jugo_leche', 'Jugo de fruta en leche, con azúcar', 6, [75, 2.2, 11.5, 10.5, 0.4, 2.2, 1.3, 30], [['vaso', 250]], 'al', 'batido'),
-  FD('jugo_granadilla', 'Jugo de granadilla (pulpa natural)', 6, [66, 2.2, 13, 11, 2.5, 0.4, 0, 20], [['2 granadillas (pulpa)', 120], ['vaso', 200]], 'l', 'granadilla jugo natural sin azucar'),
+  FD('jugo_granadilla', 'Jugo de granadilla colado (sin pepas)', 6, [56, 1.2, 12.5, 11.5, 0.3, 0.3, 0, 15], [['jugo de 2 granadillas (colado)', 60], ['vaso', 200]], 'l', 'granadilla jugo natural licuado sin semillas sin azucar'),
   FD('gaseosa', 'Gaseosa', 6, [42, 0, 10.6, 10.6, 0, 0, 0, 4], [['lata (355 ml)', 355], ['vaso', 250]], 'l', 'refresco cola soda'),
   FD('hidratante', 'Bebida hidratante', 6, [24, 0, 6.1, 5.8, 0, 0, 0, 46], [['botella (500 ml)', 500]], 'al', 'suero deportiva'),
 
