@@ -185,7 +185,17 @@ function habNorm(h) {
   let days = Array.isArray(h.days) ? h.days.filter(n => Number.isInteger(n) && n >= 0 && n <= 6) : [];
   if (freq === 'days' && !days.length) days = [1, 2, 3, 4, 5];
   const times = clampInt(h.times, 1, freq === 'monthly' ? 31 : 7, freq === 'monthly' ? 4 : 3);
-  return { k: String(h.k), label: String(h.label || ''), freq, days: freq === 'days' ? days : [], times, start: isKey(h.start) ? h.start : '', end: isKey(h.end) ? h.end : '', remind: isHM(h.remind) ? h.remind : '', note: String(h.note || '').slice(0, 200), list: typeof h.list === 'string' ? h.list : '', createdAt: h.createdAt || 0 };
+  const dayTimes = {};
+  if (h.dayTimes && typeof h.dayTimes === 'object') { for (let d = 0; d < 7; d++) { if (isHM(h.dayTimes[d])) dayTimes[d] = h.dayTimes[d]; } }
+  return { k: String(h.k), label: String(h.label || ''), freq, days: freq === 'days' ? days : [], times, start: isKey(h.start) ? h.start : '', end: isKey(h.end) ? h.end : '', remind: isHM(h.remind) ? h.remind : '', dayTimes, note: String(h.note || '').slice(0, 200), list: typeof h.list === 'string' ? h.list : '', createdAt: h.createdAt || 0 };
+}
+/* hora del aviso para un día concreto: la de ese día de la semana, o la general como respaldo */
+function habTimeFor(h, k) {
+  const dt = h && h.dayTimes ? h.dayTimes[parseKey(k).getDay()] : '';
+  return isHM(dt) ? dt : (h ? h.remind : '');
+}
+function habHasDayTimes(h) {
+  return h && h.dayTimes && Object.keys(h.dayTimes).length > 0;
 }
 function habs() { return habitsList().map(habNorm); }
 const habFlex = h => h.freq === 'weekly' || h.freq === 'monthly';
@@ -452,7 +462,7 @@ function shHabDetailHTML(st) {
   const mo = MO[first.getMonth()] + ' ' + first.getFullYear();
   const stat = (lbl, v) => '<div class="meter"><span class="m-lbl">' + lbl + '</span><span class="m-val">' + v + '</span></div>';
   return sheetTop(h.label) +
-    '<p class="plan-sub">' + esc(habFreqText(h)) + (h.start ? ' · desde el ' + fmtShort(h.start) : '') + (h.end ? ' · hasta el ' + fmtShort(h.end) : '') + (h.remind ? ' · aviso ' + fmtHM(h.remind) : '') + '</p>' +
+    '<p class="plan-sub">' + esc(habFreqText(h)) + (h.start ? ' · desde el ' + fmtShort(h.start) : '') + (h.end ? ' · hasta el ' + fmtShort(h.end) : '') + (habHasDayTimes(h) ? ' · aviso varía por día' : (h.remind ? ' · aviso ' + fmtHM(h.remind) : '')) + '</p>' +
     (h.note ? '<p class="prose">' + esc(h.note) + '</p>' : '') +
     '<div class="meters">' + stat('Racha', st1 ? esc(habStreakText(h, st1).replace('racha ', '')) : '0') + (best != null ? stat('Mejor racha', plural(best, 'día', 'días')) : '') + stat(habFlex(h) ? 'Cumplido (periodos recientes)' : 'Cumplido (30 días)', rate == null ? '—' : rate + ' %') + stat('Veces en total', fmtInt(total)) + '</div>' +
     '<div class="hcal-h"><button type="button" class="navbtn sm" id="hd-prev" data-act="hd-month" data-d="-1" aria-label="Mes anterior">' + ICON.left + '</button><span>' + esc(mo) + '</span>' +

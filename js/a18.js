@@ -3,8 +3,8 @@ function openHabitEdit(k) {
   if (S.readonly || !S.loaded.habits) return;
   const h = k ? habs().find(x => x.k === k) : null;
   const tk = todayKey();
-  const f = h ? { label: h.label, freq: h.freq, days: h.days.slice(), times: String(h.times), start: h.start || '', endMode: h.end ? 'date' : 'none', end: h.end || '', remind: h.remind, note: h.note, list: h.list || '' }
-    : { label: '', freq: 'daily', days: [1, 2, 3, 4, 5], times: '3', start: tk, endMode: 'none', end: '', remind: '', note: '', list: '' };
+  const f = h ? { label: h.label, freq: h.freq, days: h.days.slice(), times: String(h.times), start: h.start || '', endMode: h.end ? 'date' : 'none', end: h.end || '', remind: h.remind, dayTimes: Object.assign({}, h.dayTimes), note: h.note, list: h.list || '' }
+    : { label: '', freq: 'daily', days: [1, 2, 3, 4, 5], times: '3', start: tk, endMode: 'none', end: '', remind: '', dayTimes: {}, note: '', list: '' };
   const st = { kind: 'habit', step: 'edit', k: k || null, f, err: '' };
   if (S.sheet) { S.sheet = st; renderSheet(); const c = $('#sheet-card'); if (c) c.scrollTop = 0; } else openSheet(st);
   if (!k) focusEl('hf-label');
@@ -24,6 +24,13 @@ function shHabitHTML(st) {
         [1, 2, 4, 8, 12].map(n => tg('hf-times', n, String(n) === String(f.times), String(n), '', 'q')).join('') + '</div></div>' : '') +
       '<div class="grid2"><div class="field"><label class="lbl" for="hf-start">Empieza</label><input type="date" id="hf-start" data-hf="start" value="' + esc(f.start) + '"></div>' +
       '<div class="field"><label class="lbl" for="hf-remind">Aviso (opcional)</label><input type="time" id="hf-remind" data-hf="remind" value="' + esc(f.remind) + '"></div></div>' +
+      (function () {
+        const dd = f.freq === 'daily' ? WD_ORDER : (f.freq === 'days' ? WD_ORDER.filter(n => f.days.indexOf(n) >= 0) : []);
+        if (!dd.length) return '';
+        const anySet = dd.some(n => f.dayTimes && f.dayTimes[n]);
+        const rows = dd.map(n => '<div class="dt-row"><span class="dt-wd">' + WD[n] + '</span><input type="time" id="hf-dt-' + n + '" data-dt="' + n + '" value="' + esc((f.dayTimes && f.dayTimes[n]) || '') + '"></div>').join('');
+        return '<details class="dt-wrap"' + (anySet ? ' open' : '') + '><summary>Hora distinta por día (opcional)</summary><p class="hint">Deja en blanco el día que use la hora de arriba. Así no duplicas el hábito: misma rutina, distinta hora según el día.</p>' + rows + '</details>';
+      })() +
       '<div class="field"><span class="lbl">Durante cuánto tiempo</span><div class="toggles">' + tg('hf-end', 'none', f.endMode === 'none', 'Sin fin') + tg('hf-end', 'date', f.endMode === 'date', 'Hasta una fecha') + '</div></div>' +
       (f.endMode === 'date' ? '<div class="field"><label class="lbl" for="hf-endd">Termina el</label><input type="date" id="hf-endd" data-hf="end" value="' + esc(f.end) + '"></div>' +
         '<div class="toggles">' + durs.map(x => tg('hf-dur', x[0], false, x[1])).join('') + '</div>' : '') +
@@ -38,6 +45,8 @@ function habFormSync() {
   const st = S.sheet;
   if (!st || st.kind !== 'habit') return;
   for (const [id, f] of [['hf-label', 'label'], ['hf-start', 'start'], ['hf-remind', 'remind'], ['hf-endd', 'end'], ['hf-note', 'note'], ['hf-times', 'times'], ['hf-list', 'list']]) { const el = document.getElementById(id); if (el) st.f[f] = el.value; }
+  st.f.dayTimes = st.f.dayTimes || {};
+  for (let d = 0; d < 7; d++) { const el = document.getElementById('hf-dt-' + d); if (el) { if (el.value) st.f.dayTimes[d] = el.value; else delete st.f.dayTimes[d]; } }
 }
 function habSave() {
   const st = S.sheet;
@@ -58,7 +67,10 @@ function habSave() {
   else if (f.endMode === 'date' && !isKey(f.end)) err = 'Elige la fecha en que termina.';
   else if (f.endMode === 'date' && f.end < (f.start || tk)) err = 'La fecha final debe ser después del inicio.';
   if (err) { sheetErr(st, err); return; }
-  const h = { k: st.k || 'h-' + uid(), label, freq: f.freq, days: f.freq === 'days' ? WD_ORDER.filter(d => f.days.indexOf(d) >= 0) : [], times: times || 0, start: f.start || '', end: f.endMode === 'date' ? f.end : '', remind: isHM(f.remind) ? f.remind : '', note: String(f.note || '').trim().slice(0, 200), list: hablists().some(l => l.id === f.list) ? f.list : '' };
+  const dayTimes = {};
+  const okDays = f.freq === 'days' ? WD_ORDER.filter(d => f.days.indexOf(d) >= 0) : [0, 1, 2, 3, 4, 5, 6];
+  if (f.dayTimes) for (const d of okDays) { if (isHM(f.dayTimes[d])) dayTimes[d] = f.dayTimes[d]; }
+  const h = { k: st.k || 'h-' + uid(), label, freq: f.freq, days: f.freq === 'days' ? WD_ORDER.filter(d => f.days.indexOf(d) >= 0) : [], times: times || 0, start: f.start || '', end: f.endMode === 'date' ? f.end : '', remind: isHM(f.remind) ? f.remind : '', dayTimes, note: String(f.note || '').trim().slice(0, 200), list: hablists().some(l => l.id === f.list) ? f.list : '' };
   const i = list.findIndex(x => x.k === h.k);
   if (i >= 0) { h.createdAt = list[i].createdAt; list[i] = h; } else { h.createdAt = Date.now(); list.push(h); }
   saveHabits(list);

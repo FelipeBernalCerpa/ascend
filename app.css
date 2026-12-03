@@ -631,3 +631,10 @@ details.cat summary small{font-family:var(--f-mono);color:var(--muted);font-weig
 .fres-row{display:flex;align-items:stretch;gap:8px}
 .fres-row .fres{flex:1;min-width:0}
 .fres-row .fres-apply{flex:0 0 auto;align-self:center;white-space:nowrap}
+
+/* hora por día del hábito */
+.dt-wrap{margin:2px 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.dt-wrap summary{cursor:pointer;font-weight:600;font-size:.92em;color:var(--fg);padding:2px 0}
+.dt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.dt-wd{color:var(--muted);font-size:.9em}
+.dt-row input[type=time]{width:130px}

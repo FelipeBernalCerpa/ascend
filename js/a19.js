@@ -217,7 +217,7 @@ function v4Notify() {
   const out = [];
   const near = hm => { const m = hm2min(hm); return m <= nm && nm - m < 180; };
   for (const r of S.reminders) if (!r.done && r.due === tk && isHM(r.time) && near(r.time)) { const key = 'r:' + r.id + ':' + r.due + ':' + r.time; if (!seen[key]) { seen[key] = tk; out.push(['Recordatorio', r.t]); } }
-  for (const h of habs()) if (h.remind && habDueOn(h, tk) && !habDone(h, tk) && near(h.remind)) { const key = 'h:' + h.k + ':' + tk; if (!seen[key]) { seen[key] = tk; out.push(['Hábito', h.label]); } }
+  for (const h of habs()) { const ht = habTimeFor(h, tk); if (ht && habDueOn(h, tk) && !habDone(h, tk) && near(ht)) { const key = 'h:' + h.k + ':' + tk; if (!seen[key]) { seen[key] = tk; out.push(['Hábito', h.label]); } } }
   if (typeof medsOn === 'function' && medsOn() && typeof dosesFor === 'function') {
     const mday = S.days[tk], mrecs = (mday && mday.meds) || {};
     for (const ds of dosesFor(tk)) {

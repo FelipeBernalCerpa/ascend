@@ -86,6 +86,7 @@ function saveHabits(items) {
   S.habits = { items: items.slice(0, MAX_HABITS).map(x => {
     const o = { k: x.k, label: x.label };
     for (const f of ['freq', 'times', 'start', 'end', 'remind', 'note', 'list', 'createdAt']) if (x[f] != null && x[f] !== '' && x[f] !== 0) o[f] = x[f];
+    if (x.dayTimes && typeof x.dayTimes === 'object' && Object.keys(x.dayTimes).length) o.dayTimes = x.dayTimes;
     if (Array.isArray(x.days) && x.days.length && x.freq === 'days') o.days = x.days.slice();
     if (o.freq === 'daily') delete o.freq;
     if (!o.freq || o.freq === 'days') delete o.times;
