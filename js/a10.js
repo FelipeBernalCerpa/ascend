@@ -23,6 +23,70 @@ function applyRecipe(recId, meal) {
   const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
   if (ok) { closeSheet(); renderHoy(['food', 'meters', 'act']); toast('Aplicada: ' + r.name + ' (' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '). Ya puedes ajustar.'); }
 }
+
+/* --- Estimar comida por foto (IA de visión, OpenAI) --- */
+let S_photoBusy = false;
+function photoFood(meal) {
+  if (S.readonly || !S.daysLoaded || S_photoBusy) return;
+  const m = meal || guessMeal();
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
+  inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.addEventListener('change', async () => {
+    const file = inp.files && inp.files[0];
+    inp.remove();
+    if (!file) return;
+    S_photoBusy = true;
+    toast('Analizando la foto…');
+    try {
+      const dataUrl = await shrinkImage(file, 1024, 0.7);
+      const tok = await authToken();
+      if (!tok) { toast('Inicia sesión para usar la foto.'); return; }
+      const res = await fetch('/api/food-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({ image: dataUrl, meal: m })
+      });
+      if (res.status === 503) { toast('La foto aún no está activa (falta la clave de OpenAI en el servidor).'); return; }
+      if (!res.ok) { toast('No se pudo analizar la foto. Intenta de nuevo.'); return; }
+      const out = await res.json();
+      const list = Array.isArray(out.items) ? out.items : [];
+      if (!list.length) { toast(out.note || 'No reconocí comida en la foto.'); return; }
+      const now = Date.now();
+      const entries = list.map(it => ({ id: uid(), m, name: it.name, src: 'ai', ref: '', amt: 1, u: 'porción (foto)', g: Number(it.g || it.grams) || 100, l: 0, n: it.n, at: now }));
+      const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
+      if (ok) {
+        closeSheet();
+        renderHoy(['food', 'meters', 'act']);
+        toast('Foto: ' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + ' (estimado). Ajusta lo que necesites.');
+      }
+    } catch (e) {
+      toast('No se pudo procesar la foto.');
+    } finally { S_photoBusy = false; }
+  }, { once: true });
+  inp.click();
+}
+
+/* Reduce la imagen antes de subirla (más rápido y barato). */
+function shrinkImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width: w, height: h } = img;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      w = Math.round(w * scale); h = Math.round(h * scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try { resolve(c.toDataURL('image/jpeg', quality)); } catch (e) { reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+    img.src = url;
+  });
+}
 function submitEx(custom) {
   const st = S.sheet;
   if (!st || S.readonly) return;
@@ -324,6 +388,7 @@ function extClick(act, el, id) {
     }
     case 'sh-offpick': pickOff(el.dataset.code); return;
     case 'sh-off': runOffSearch(); return;
+    case 'sh-photo': photoFood(st && st.meal); return;
     case 'sh-scan': goStep('scan', { scan: { msg: '' } }); return;
     case 'sh-new': goStep('custom', { cf: { basis: 'g', name: st && st.q ? String(st.q).trim() : '' } }); return;
     case 'sh-code-new': { const sc = (st && st.scan) || {}; goStep('custom', { cf: { basis: 'g', code: sc.code || '', name: sc.name || '' } }); return; }
