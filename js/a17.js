@@ -62,6 +62,27 @@ function planClick(act, el, id) {
   const st = S.sheet;
   switch (act) {
     case 'plan-open': openPlan(); return true;
+    case 'pl-pick':
+      if (!st || st.kind !== 'plan') return true;
+      readPlanInputs(st);
+      st.in[el.dataset.f] = el.dataset.v;
+      st.err = '';
+      renderSheet();
+      return true;
+    case 'pl-next': {
+      if (!st || st.kind !== 'plan') return true;
+      readPlanInputs(st);
+      const steps = planSteps();
+      const err = planStepErr(st, steps[st.wiz || 0]);
+      if (err) { st.err = err; renderSheet(); return true; }
+      st.err = ''; st.wiz = Math.min(steps.length - 1, (st.wiz || 0) + 1); renderSheet();
+      return true;
+    }
+    case 'pl-back':
+      if (!st || st.kind !== 'plan') return true;
+      readPlanInputs(st);
+      st.err = ''; st.wiz = Math.max(0, (st.wiz || 0) - 1); renderSheet();
+      return true;
     case 'pl-set':
       if (!st || st.kind !== 'plan') return true;
       for (const f of ['birth', 'height', 'weight', 'waist', 'neck', 'hip']) { const x = document.getElementById('pl-' + f); if (x) st.in[f] = x.value; }

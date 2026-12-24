@@ -38,6 +38,17 @@ const GOALS = [
   { k: 'subir', label: 'Subir de peso' },
   { k: 'musculo', label: 'Ganar músculo' }
 ];
+const EXPERIENCE = [
+  { k: 'nuevo', label: 'Principiante', sub: 'Llevo poco o nada' },
+  { k: 'medio', label: 'Intermedio', sub: 'Unos meses o 1-2 años' },
+  { k: 'avanzado', label: 'Avanzado', sub: 'Varios años entrenando' }
+];
+const TRAINDAYS = [
+  { k: 'd0', label: 'Casi no', sub: '0-1 días' },
+  { k: 'd3', label: '2-3 días', sub: 'por semana' },
+  { k: 'd5', label: '4-5 días', sub: 'por semana' },
+  { k: 'd6', label: '6+ días', sub: 'casi diario' }
+];
 const PHYSIQUES = [
   { k: 'definido', label: 'Delgado y marcado', sub: 'Rayado, atlético, poca grasa' },
   { k: 'vtaper', label: 'Estético en V', sub: 'Hombros y espalda anchos, cintura fina' },

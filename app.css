@@ -643,3 +643,22 @@ details.cat summary small{font-family:var(--f-mono);color:var(--muted);font-weig
 .rem-line{grid-column:1/-1;text-align:center;font-size:15px;padding:6px 10px 2px;color:var(--fg,#111)}
 .rem-line b{font-weight:700}
 .rem-line.rem-empty{color:var(--muted,#888);font-size:13px;font-weight:400}
+
+/* Asistente del plan (wizard) */
+.wiz-bar{height:8px;border-radius:99px;background:var(--line,#e5e7eb);overflow:hidden;margin:4px 0 6px}
+.wiz-bar span{display:block;height:100%;background:var(--accent,#4f46e5);border-radius:99px;transition:width .25s ease}
+.wiz-step{font-size:12px;color:var(--muted,#888);margin:0 0 12px;font-family:var(--f-mono,monospace)}
+.wiz-q{font-size:21px;font-weight:750;margin:2px 0 4px;line-height:1.2}
+.wiz-help{font-size:14px;color:var(--muted,#888);margin:0 0 16px}
+.wiz-body{min-height:210px}
+.wiz .big-field input{font-size:18px;padding:14px;text-align:center}
+.wiz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.wiz-nav .btn{min-width:120px}
+.tgl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tgl.big{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;text-align:left;min-height:66px}
+.tgl.big .tgl-ico{font-size:28px;line-height:1}
+.tgl.big .tgl-tx{display:grid;gap:2px}
+.tgl.big .tgl-tx b{font-size:15px;font-weight:700}
+.tgl.big .tgl-tx small{font-family:var(--f-mono,monospace);font-size:11px;color:var(--muted,#888);font-weight:500}
+.tgl.big[aria-pressed="true"] .tgl-tx small{color:inherit;opacity:.8}
+@media (max-width:360px){.tgl-grid{grid-template-columns:1fr}}

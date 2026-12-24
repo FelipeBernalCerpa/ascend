@@ -198,7 +198,7 @@ function openPlan() {
   if (S.readonly) return;
   const p = prof(), tk = todayKey();
   const w = latestOn('weight', tk), h = latestOn('height', tk);
-  openSheet({ kind: 'plan', step: 'form', err: '', res: null, in: {
+  openSheet({ kind: 'plan', step: 'form', wiz: 0, err: '', res: null, in: {
     sex: p.sex === 'm' || p.sex === 'f' ? p.sex : '', birth: p.birth || '',
     height: h ? numText(h) : '', weight: w ? numText(w) : '',
     waist: (v => v ? numText(v) : '')(latestOn('waist', tk)),
@@ -206,46 +206,120 @@ function openPlan() {
     hip: (v => v ? numText(v) : '')(latestOn('hip', tk)),
     goal: profileGoal(), pace: p.pace === 'moderado' ? 'moderado' : 'suave',
     physique: PHYSIQUES.some(x => x.k === p.physique) ? p.physique : 'general',
+    experience: EXPERIENCE.some(x => x.k === p.experience) ? p.experience : '',
+    trainDays: TRAINDAYS.some(x => x.k === p.trainDays) ? p.trainDays : '',
     activity: ACTIVITY.some(a => a.k === p.activity) ? p.activity : '',
     diet: Array.isArray(p.diet) ? p.diet.slice() : [], cond: Array.isArray(p.cond) ? p.cond.slice() : []
   } });
 }
+function readPlanInputs(st) {
+  if (!st || !st.in) return;
+  document.querySelectorAll('[data-pl]').forEach(el => { st.in[el.dataset.pl] = el.value; });
+}
 const plTgl = (f, x, on, multi) => '<button type="button" class="tgl" id="pl-' + f + '-' + x.k + '" data-act="' + (multi ? 'pl-tog' : 'pl-set') + '" data-f="' + f + '" data-v="' + x.k + '" aria-pressed="' + !!on + '">' + esc(x.label) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>';
-function shPlanFormHTML(st) {
+/* Botón grande con ícono (dibujo) para una opción de selección única. */
+const plBig = (f, x, on, icon) => '<button type="button" class="tgl big" data-act="pl-pick" data-f="' + f + '" data-v="' + x.k + '" aria-pressed="' + !!on + '"><span class="tgl-ico" aria-hidden="true">' + icon + '</span><span class="tgl-tx"><b>' + esc(x.label) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span></button>';
+
+const PLAN_ICON = {
+  sex: { m: '👨', f: '👩' },
+  goal: { mantener: '⚖️', bajar: '📉', subir: '📈', musculo: '💪' },
+  physique: { definido: '🏃', vtaper: '🔺', volumen: '🏋️', general: '🧍' },
+  experience: { nuevo: '🌱', medio: '📗', avanzado: '🔥' },
+  trainDays: { d0: '🛋️', d3: '📅', d5: '🗓️', d6: '⚡' },
+  activity: { sed: '🪑', lig: '🚶', mod: '🏃', int: '🚴', atl: '🏆' }
+};
+const icoFor = (f, k) => (PLAN_ICON[f] && PLAN_ICON[f][k]) || '•';
+
+/* Pasos del asistente. Cada uno es una pregunta. */
+function planSteps() {
+  return ['sex', 'age', 'body', 'goal', 'physique', 'experience', 'trainDays', 'activity', 'measures', 'diet', 'cond'];
+}
+
+function planStepHTML(st, step) {
   const i = st.in, tk = todayKey();
-  const pace = i.goal && i.goal !== 'mantener';
-  return sheetTop('Tu plan') +
-    '<p class="prose">Unas preguntas y Ascend calcula tus metas de calorías, nutrientes, agua, sueño y pasos. Puedes cambiarlas cuando quieras.</p>' +
-    '<form class="sh-form" data-form="sh-plan" novalidate>' +
-      '<p class="sh-sec">Sobre ti</p>' +
-      '<div class="field"><span class="lbl">Sexo</span><div class="toggles">' + [{ k: 'm', label: 'Hombre' }, { k: 'f', label: 'Mujer' }].map(x => plTgl('sex', x, i.sex === x.k)).join('') + '</div></div>' +
-      '<div class="field"><label class="lbl" for="pl-birth">Fecha de nacimiento</label><input type="date" id="pl-birth" data-pl="birth" min="1900-01-01" max="' + tk + '" value="' + esc(i.birth) + '"></div>' +
-      '<div class="grid2">' +
-        '<div class="field"><label class="lbl" for="pl-height">Estatura (cm)</label><input type="text" inputmode="decimal" id="pl-height" data-pl="height" autocomplete="off" value="' + esc(i.height) + '"></div>' +
-        '<div class="field"><label class="lbl" for="pl-weight">Peso (kg)</label><input type="text" inputmode="decimal" id="pl-weight" data-pl="weight" autocomplete="off" value="' + esc(i.weight) + '"></div>' +
-      '</div>' +
-      '<details class="cat"><summary>Medidas para % de grasa (opcional)</summary>' +
+  const bigGrid = html => '<div class="tgl-grid">' + html + '</div>';
+  switch (step) {
+    case 'sex':
+      return '<h3 class="wiz-q">¿Cuál es tu sexo?</h3><p class="wiz-help">Sirve para calcular tu gasto de energía.</p>' +
+        bigGrid([{ k: 'm', label: 'Hombre' }, { k: 'f', label: 'Mujer' }].map(x => plBig('sex', x, i.sex === x.k, icoFor('sex', x.k))).join(''));
+    case 'age':
+      return '<h3 class="wiz-q">¿Cuándo naciste?</h3><p class="wiz-help">Tu edad cambia cuánta energía necesitas.</p>' +
+        '<div class="field big-field"><input type="date" id="pl-birth" data-pl="birth" min="1900-01-01" max="' + tk + '" value="' + esc(i.birth) + '"></div>';
+    case 'body':
+      return '<h3 class="wiz-q">Estatura y peso</h3><p class="wiz-help">La base de todos tus cálculos.</p>' +
+        '<div class="grid2">' +
+          '<div class="field"><label class="lbl" for="pl-height">Estatura (cm)</label><input type="text" inputmode="decimal" id="pl-height" data-pl="height" autocomplete="off" value="' + esc(i.height) + '"></div>' +
+          '<div class="field"><label class="lbl" for="pl-weight">Peso (kg)</label><input type="text" inputmode="decimal" id="pl-weight" data-pl="weight" autocomplete="off" value="' + esc(i.weight) + '"></div>' +
+        '</div>';
+    case 'goal': {
+      const pace = i.goal && i.goal !== 'mantener';
+      return '<h3 class="wiz-q">¿Qué quieres lograr?</h3><p class="wiz-help">Tu objetivo principal ahora.</p>' +
+        bigGrid(GOALS.map(x => plBig('goal', x, i.goal === x.k, icoFor('goal', x.k))).join('')) +
+        (pace ? '<div class="field"><span class="lbl">¿Qué tan rápido?</span><div class="toggles">' + PACES.map(x => plTgl('pace', x, i.pace === x.k)).join('') + '</div></div>' : '');
+    }
+    case 'physique':
+      return '<h3 class="wiz-q">¿Qué físico quieres?</h3><p class="wiz-help">El look al que apuntas. Guía tu entrenamiento.</p>' +
+        bigGrid(PHYSIQUES.map(x => plBig('physique', x, i.physique === x.k, icoFor('physique', x.k))).join(''));
+    case 'experience':
+      return '<h3 class="wiz-q">¿Cuánta experiencia tienes en el gym?</h3><p class="wiz-help">Para darte consejos a tu nivel.</p>' +
+        bigGrid(EXPERIENCE.map(x => plBig('experience', x, i.experience === x.k, icoFor('experience', x.k))).join(''));
+    case 'trainDays':
+      return '<h3 class="wiz-q">¿Cuántos días entrenas por semana?</h3><p class="wiz-help">Cuenta gym y deportes como artes marciales.</p>' +
+        bigGrid(TRAINDAYS.map(x => plBig('trainDays', x, i.trainDays === x.k, icoFor('trainDays', x.k))).join(''));
+    case 'activity':
+      return '<h3 class="wiz-q">¿Qué tan activo eres en el día?</h3><p class="wiz-help">Sin contar el gym: tu movimiento normal.</p>' +
+        bigGrid(ACTIVITY.map(x => plBig('activity', x, i.activity === x.k, icoFor('activity', x.k))).join(''));
+    case 'measures':
+      return '<h3 class="wiz-q">Medidas para tu % de grasa</h3><p class="wiz-help">Opcional. Si las llenas, estimamos tu grasa corporal (método US Navy). Puedes saltar este paso.</p>' +
         '<div class="grid2">' +
           '<div class="field"><label class="lbl" for="pl-waist">Cintura (cm)</label><input type="text" inputmode="decimal" id="pl-waist" data-pl="waist" autocomplete="off" value="' + esc(i.waist) + '"></div>' +
           '<div class="field"><label class="lbl" for="pl-neck">Cuello (cm)</label><input type="text" inputmode="decimal" id="pl-neck" data-pl="neck" autocomplete="off" value="' + esc(i.neck) + '"></div>' +
         '</div>' +
         '<div class="field"><label class="lbl" for="pl-hip">Cadera (cm) <small>· solo mujeres</small></label><input type="text" inputmode="decimal" id="pl-hip" data-pl="hip" autocomplete="off" value="' + esc(i.hip) + '"></div>' +
-        '<p class="hint">Mide a la altura del ombligo (cintura) y en la parte más delgada del cuello. Si las llenas, Ascend estima tu % de grasa corporal (método US Navy). Opcional.</p>' +
-      '</details>' +
-      '<p class="sh-sec">Tu objetivo</p>' +
-      '<div class="toggles wide">' + GOALS.map(x => plTgl('goal', x, i.goal === x.k)).join('') + '</div>' +
-      (pace ? '<div class="field"><span class="lbl">Ritmo</span><div class="toggles">' + PACES.map(x => plTgl('pace', x, i.pace === x.k)).join('') + '</div></div>' : '') +
-      '<p class="sh-sec">¿Qué físico quieres?</p>' +
-      '<div class="toggles wide">' + PHYSIQUES.map(x => plTgl('physique', x, i.physique === x.k)).join('') + '</div>' +
-      '<p class="sh-sec">Actividad</p>' +
-      '<div class="toggles wide">' + ACTIVITY.map(x => plTgl('activity', x, i.activity === x.k)).join('') + '</div>' +
-      '<p class="sh-sec">Alimentación (opcional)</p>' +
-      '<div class="toggles">' + DIETS.map(x => plTgl('diet', x, i.diet.indexOf(x.k) >= 0, true)).join('') + '</div>' +
-      '<p class="sh-sec">Salud (opcional)</p>' +
-      '<div class="toggles">' + CONDITIONS.map(x => plTgl('cond', x, i.cond.indexOf(x.k) >= 0, true)).join('') + '</div>' +
-      '<p class="hint">Marca una condición solo si la tienes diagnosticada: cambia qué metas pone Ascend y cuáles deja a tu médico. Todo queda solo en tu cuenta.</p>' +
+        '<p class="hint">Mide la cintura a la altura del ombligo y el cuello en su parte más delgada.</p>';
+    case 'diet':
+      return '<h3 class="wiz-q">¿Sigues alguna alimentación?</h3><p class="wiz-help">Opcional. Marca las que apliquen.</p>' +
+        '<div class="toggles">' + DIETS.map(x => plTgl('diet', x, i.diet.indexOf(x.k) >= 0, true)).join('') + '</div>';
+    case 'cond':
+      return '<h3 class="wiz-q">¿Alguna condición de salud?</h3><p class="wiz-help">Opcional. Solo si está diagnosticada: cambia qué metas pone Ascend y cuáles deja a tu médico.</p>' +
+        '<div class="toggles">' + CONDITIONS.map(x => plTgl('cond', x, i.cond.indexOf(x.k) >= 0, true)).join('') + '</div>';
+  }
+  return '';
+}
+
+function planStepErr(st, step) {
+  const i = st.in;
+  if (step === 'sex' && i.sex !== 'm' && i.sex !== 'f') return 'Elige una opción.';
+  if (step === 'age') { const a = ageOn(i.birth, todayKey()); if (!i.birth || a == null || a < 5 || a > 120) return 'Pon una fecha de nacimiento válida.'; }
+  if (step === 'body') {
+    const h = parseNum(i.height), w = parseNum(i.weight);
+    if (!(h >= 80 && h <= 230)) return 'Pon una estatura válida en cm (ej. 165).';
+    if (!(w >= 20 && w <= 300)) return 'Pon un peso válido en kg (ej. 60).';
+  }
+  if (step === 'goal' && !i.goal) return 'Elige tu objetivo.';
+  if (step === 'activity' && !i.activity) return 'Elige tu nivel de actividad.';
+  return '';
+}
+
+function shPlanFormHTML(st) {
+  const steps = planSteps();
+  if (st.wiz == null) st.wiz = 0;
+  if (st.wiz < 0) st.wiz = 0;
+  if (st.wiz > steps.length - 1) st.wiz = steps.length - 1;
+  const n = steps.length, cur = st.wiz, last = cur === n - 1;
+  const pct = Math.round(((cur + 1) / n) * 100);
+  return sheetTop('Tu plan') +
+    '<div class="wiz-bar"><span style="width:' + pct + '%"></span></div>' +
+    '<p class="wiz-step">Paso ' + (cur + 1) + ' de ' + n + '</p>' +
+    '<form class="sh-form wiz" data-form="sh-plan" novalidate>' +
+      '<div class="wiz-body">' + planStepHTML(st, steps[cur]) + '</div>' +
       '<p class="form-err" id="sh-err">' + esc(st.err || '') + '</p>' +
-      '<button type="submit" class="btn" id="pl-calc">Calcular mi plan</button>' +
+      '<div class="wiz-nav">' +
+        (cur > 0 ? '<button type="button" class="btn sm quiet" data-act="pl-back">Atrás</button>' : '<span></span>') +
+        (last
+          ? '<button type="submit" class="btn" id="pl-calc">Ver mi plan ✨</button>'
+          : '<button type="button" class="btn" data-act="pl-next">Siguiente →</button>') +
+      '</div>' +
     '</form>';
 }
 function planRows(v, kinds) {
@@ -273,6 +347,10 @@ function planHow(i, r) {
   how.push('Duerme de 8 a 9 horas: el músculo se repara y crece mientras duermes, no en el gimnasio.');
   if (r.teen) how.push('Estás creciendo: enfócate en comer suficiente y entrenar con buena técnica. Nada de dietas restrictivas ni de entrenar hasta reventarte.');
   if (cond('renal')) how.push('Por tu riñón: la proteína sale de la comida, repartida en el día. Nada de proteína en polvo, creatina ni "quemadores" o "pre-entrenos" sin el visto bueno de tu nefrólogo.');
+  const exp = { nuevo: 'Como vas empezando: enfócate en aprender bien la técnica con pesos ligeros y máquinas antes de cargar pesado. Los primeros meses se progresa rápido, aprovéchalos.', medio: 'Con tu experiencia: lleva un registro de tus pesos y busca subir poco a poco (más peso o más repeticiones). Ahí está el progreso.', avanzado: 'A tu nivel: juega con el volumen y la intensidad por fases, cuida la técnica y el descanso entre series, y periodiza para seguir progresando.' }[i.experience];
+  if (exp) how.push(exp);
+  if (i.trainDays === 'd0') how.push('Si casi no entrenas, empieza con 2 o 3 días por semana: es suficiente para ver cambios y es fácil de sostener.');
+  else if (i.trainDays === 'd6') how.push('Entrenas casi todos los días: cuida el descanso y el sueño, y deja al menos 1 día suave para no sobreentrenarte ni lesionarte.');
   how.push('Sé constante: 8 semanas de entreno regular pesan más que cualquier semana perfecta suelta. Mide tu progreso por la fuerza que subes, no solo por la báscula.');
   return how;
 }
@@ -321,7 +399,7 @@ function savePlan() {
   const r = st.res, i = st.in, tk = todayKey();
   S.profile = Object.assign({}, S.profile, {
     sex: i.sex, birth: i.birth, goal: i.goal, pace: i.pace, activity: i.activity,
-    diet: i.diet.slice(), cond: i.cond.slice(), physique: i.physique, onboarded: true,
+    diet: i.diet.slice(), cond: i.cond.slice(), physique: i.physique, experience: i.experience, trainDays: i.trainDays, onboarded: true,
     plan: { at: tk, maint: r.maint, kcal: r.kcal == null ? null : r.kcal }
   });
   saveProfile();
