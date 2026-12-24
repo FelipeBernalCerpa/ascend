@@ -205,6 +205,7 @@ function openPlan() {
     neck: (v => v ? numText(v) : '')(latestOn('neck', tk)),
     hip: (v => v ? numText(v) : '')(latestOn('hip', tk)),
     goal: profileGoal(), pace: p.pace === 'moderado' ? 'moderado' : 'suave',
+    physique: PHYSIQUES.some(x => x.k === p.physique) ? p.physique : 'general',
     activity: ACTIVITY.some(a => a.k === p.activity) ? p.activity : '',
     diet: Array.isArray(p.diet) ? p.diet.slice() : [], cond: Array.isArray(p.cond) ? p.cond.slice() : []
   } });
@@ -234,6 +235,8 @@ function shPlanFormHTML(st) {
       '<p class="sh-sec">Tu objetivo</p>' +
       '<div class="toggles wide">' + GOALS.map(x => plTgl('goal', x, i.goal === x.k)).join('') + '</div>' +
       (pace ? '<div class="field"><span class="lbl">Ritmo</span><div class="toggles">' + PACES.map(x => plTgl('pace', x, i.pace === x.k)).join('') + '</div></div>' : '') +
+      '<p class="sh-sec">¿Qué físico quieres?</p>' +
+      '<div class="toggles wide">' + PHYSIQUES.map(x => plTgl('physique', x, i.physique === x.k)).join('') + '</div>' +
       '<p class="sh-sec">Actividad</p>' +
       '<div class="toggles wide">' + ACTIVITY.map(x => plTgl('activity', x, i.activity === x.k)).join('') + '</div>' +
       '<p class="sh-sec">Alimentación (opcional)</p>' +
@@ -255,6 +258,13 @@ function planRows(v, kinds) {
 function planHow(i, r) {
   const cond = k => (i.cond || []).indexOf(k) >= 0, goal = i.goal, how = [];
   how.push('Entrena fuerza 3 a 4 veces por semana con los básicos (sentadilla, peso muerto, press de banca, dominadas, remo) y sube peso o repeticiones cada semana: esa sobrecarga progresiva es lo que construye músculo.');
+  const phy = {
+    definido: 'Para un físico delgado y marcado: mantén la fuerza y suma algo de cardio o tu deporte. La definición (verte "rayado") aparece al bajar grasa con la alimentación de arriba, no haciendo mil abdominales.',
+    vtaper: 'Para el look estético en "V": prioriza hombros (elevaciones laterales), espalda ancha (dominadas, jalones y remo) y mantén el abdomen y la cintura trabajados. Esos músculos son los que dan la forma de V de arriba ancho y cintura fina.',
+    volumen: 'Para volumen y fuerza: enfócate en los compuestos pesados (sentadilla, peso muerto, press) con progresión, rangos de 6 a 12 repeticiones, y asegúrate de comer suficiente (tu superávit ya está en las calorías de arriba). Sin comer de más, el volumen no llega.',
+    general: 'Para estar en forma general: combina fuerza de cuerpo completo, algo de cardio y buena alimentación. El equilibrio le gana a cualquier extremo y es lo más sostenible.'
+  }[i.physique];
+  if (phy) how.push(phy);
   if (goal === 'musculo' || goal === 'subir') how.push('Come un poco por encima de tu gasto (ya está en tus calorías de arriba) y prioriza proteína en cada comida: sin ese extra, el músculo no crece aunque entrenes.');
   else if (goal === 'bajar' && !r.teen) how.push('Mantén la fuerza mientras bajas: así pierdes grasa y no músculo. Suma pasos y algo de cardio.');
   else how.push('Con fuerza constante y buena alimentación tu cuerpo se recompone: menos grasa y más músculo con el tiempo.');
@@ -311,7 +321,7 @@ function savePlan() {
   const r = st.res, i = st.in, tk = todayKey();
   S.profile = Object.assign({}, S.profile, {
     sex: i.sex, birth: i.birth, goal: i.goal, pace: i.pace, activity: i.activity,
-    diet: i.diet.slice(), cond: i.cond.slice(), onboarded: true,
+    diet: i.diet.slice(), cond: i.cond.slice(), physique: i.physique, onboarded: true,
     plan: { at: tk, maint: r.maint, kcal: r.kcal == null ? null : r.kcal }
   });
   saveProfile();

@@ -38,6 +38,12 @@ const GOALS = [
   { k: 'subir', label: 'Subir de peso' },
   { k: 'musculo', label: 'Ganar músculo' }
 ];
+const PHYSIQUES = [
+  { k: 'definido', label: 'Delgado y marcado', sub: 'Rayado, atlético, poca grasa' },
+  { k: 'vtaper', label: 'Estético en V', sub: 'Hombros y espalda anchos, cintura fina' },
+  { k: 'volumen', label: 'Fuerte y con volumen', sub: 'Músculo grande y fuerza' },
+  { k: 'general', label: 'En forma general', sub: 'Equilibrado y saludable' }
+];
 const ACTIVITY = [
   { k: 'poca', label: 'Poca', sub: 'Sentado casi todo el día' },
   { k: 'ligera', label: 'Ligera', sub: 'Camino o entreno 1 a 3 días' },

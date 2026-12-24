@@ -64,14 +64,14 @@ function planClick(act, el, id) {
     case 'plan-open': openPlan(); return true;
     case 'pl-set':
       if (!st || st.kind !== 'plan') return true;
-      for (const f of ['birth', 'height', 'weight']) { const x = document.getElementById('pl-' + f); if (x) st.in[f] = x.value; }
+      for (const f of ['birth', 'height', 'weight', 'waist', 'neck', 'hip']) { const x = document.getElementById('pl-' + f); if (x) st.in[f] = x.value; }
       st.in[el.dataset.f] = el.dataset.v;
       st.err = '';
       renderSheet();
       return true;
     case 'pl-tog': {
       if (!st || st.kind !== 'plan') return true;
-      for (const f of ['birth', 'height', 'weight']) { const x = document.getElementById('pl-' + f); if (x) st.in[f] = x.value; }
+      for (const f of ['birth', 'height', 'weight', 'waist', 'neck', 'hip']) { const x = document.getElementById('pl-' + f); if (x) st.in[f] = x.value; }
       const arr = st.in[el.dataset.f], v = el.dataset.v, j = arr.indexOf(v);
       if (j >= 0) arr.splice(j, 1); else arr.push(v);
       renderSheet();
