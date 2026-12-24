@@ -130,6 +130,15 @@ function computePlan(i) {
   }
   const notes = [];
   const r = { age, teen, bmi: r1(bmi), maint: r10(maint), notes, hideCal: cond('tca') };
+  // % de grasa corporal (método US Navy, en cm). Opcional: necesita cintura y cuello (y cadera en mujeres).
+  r.bodyfat = null;
+  const waist = parseNum(i.waist), neck = parseNum(i.neck), hip = parseNum(i.hip);
+  if (waist > 0 && neck > 0 && waist > neck && (i.sex === 'm' || hip > 0)) {
+    let bf;
+    if (i.sex === 'm') bf = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
+    else bf = 495 / (1.29579 - 0.35004 * Math.log10(waist - hip + neck) + 0.22100 * Math.log10(h)) - 450;
+    if (isFinite(bf) && bf >= 3 && bf <= 60) r.bodyfat = r1(bf);
+  }
   r.water = cond('renal') ? null : Math.min(3500, Math.max(1500, Math.round(w * 35 / 250) * 250)) + (cond('embarazo') ? 500 : 0);
   r.sleep = teen ? 9 : 8;
   r.steps = Math.min(12000, [6000, 7500, 9000, 10000][ai] + (goal === 'bajar' && !teen ? 1000 : 0));
@@ -192,6 +201,9 @@ function openPlan() {
   openSheet({ kind: 'plan', step: 'form', err: '', res: null, in: {
     sex: p.sex === 'm' || p.sex === 'f' ? p.sex : '', birth: p.birth || '',
     height: h ? numText(h) : '', weight: w ? numText(w) : '',
+    waist: (v => v ? numText(v) : '')(latestOn('waist', tk)),
+    neck: (v => v ? numText(v) : '')(latestOn('neck', tk)),
+    hip: (v => v ? numText(v) : '')(latestOn('hip', tk)),
     goal: profileGoal(), pace: p.pace === 'moderado' ? 'moderado' : 'suave',
     activity: ACTIVITY.some(a => a.k === p.activity) ? p.activity : '',
     diet: Array.isArray(p.diet) ? p.diet.slice() : [], cond: Array.isArray(p.cond) ? p.cond.slice() : []
@@ -211,6 +223,14 @@ function shPlanFormHTML(st) {
         '<div class="field"><label class="lbl" for="pl-height">Estatura (cm)</label><input type="text" inputmode="decimal" id="pl-height" data-pl="height" autocomplete="off" value="' + esc(i.height) + '"></div>' +
         '<div class="field"><label class="lbl" for="pl-weight">Peso (kg)</label><input type="text" inputmode="decimal" id="pl-weight" data-pl="weight" autocomplete="off" value="' + esc(i.weight) + '"></div>' +
       '</div>' +
+      '<details class="cat"><summary>Medidas para % de grasa (opcional)</summary>' +
+        '<div class="grid2">' +
+          '<div class="field"><label class="lbl" for="pl-waist">Cintura (cm)</label><input type="text" inputmode="decimal" id="pl-waist" data-pl="waist" autocomplete="off" value="' + esc(i.waist) + '"></div>' +
+          '<div class="field"><label class="lbl" for="pl-neck">Cuello (cm)</label><input type="text" inputmode="decimal" id="pl-neck" data-pl="neck" autocomplete="off" value="' + esc(i.neck) + '"></div>' +
+        '</div>' +
+        '<div class="field"><label class="lbl" for="pl-hip">Cadera (cm) <small>· solo mujeres</small></label><input type="text" inputmode="decimal" id="pl-hip" data-pl="hip" autocomplete="off" value="' + esc(i.hip) + '"></div>' +
+        '<p class="hint">Mide a la altura del ombligo (cintura) y en la parte más delgada del cuello. Si las llenas, Ascend estima tu % de grasa corporal (método US Navy). Opcional.</p>' +
+      '</details>' +
       '<p class="sh-sec">Tu objetivo</p>' +
       '<div class="toggles wide">' + GOALS.map(x => plTgl('goal', x, i.goal === x.k)).join('') + '</div>' +
       (pace ? '<div class="field"><span class="lbl">Ritmo</span><div class="toggles">' + PACES.map(x => plTgl('pace', x, i.pace === x.k)).join('') + '</div></div>' : '') +
@@ -231,6 +251,32 @@ function planRows(v, kinds) {
   rows.push(['Agua', v.water == null ? null : fmtInt(v.water) + ' ml'], ['Sueño', fmtNum(v.sleep, 1) + ' h'], ['Pasos', fmtInt(v.steps)]);
   return '<div class="prev-g">' + rows.map(x => '<span class="pv"><span>' + x[0] + '</span><b>' + (x[1] == null ? 'Tu médico' : x[1]) + '</b></span>').join('') + '</div>';
 }
+/* Cómo lograrlo: guía de entrenamiento y alimentación según el caso. */
+function planHow(i, r) {
+  const cond = k => (i.cond || []).indexOf(k) >= 0, goal = i.goal, how = [];
+  how.push('Entrena fuerza 3 a 4 veces por semana con los básicos (sentadilla, peso muerto, press de banca, dominadas, remo) y sube peso o repeticiones cada semana: esa sobrecarga progresiva es lo que construye músculo.');
+  if (goal === 'musculo' || goal === 'subir') how.push('Come un poco por encima de tu gasto (ya está en tus calorías de arriba) y prioriza proteína en cada comida: sin ese extra, el músculo no crece aunque entrenes.');
+  else if (goal === 'bajar' && !r.teen) how.push('Mantén la fuerza mientras bajas: así pierdes grasa y no músculo. Suma pasos y algo de cardio.');
+  else how.push('Con fuerza constante y buena alimentación tu cuerpo se recompone: menos grasa y más músculo con el tiempo.');
+  how.push('Reparte la proteína en 3 o 4 comidas del día (huevos, pollo, carne, pescado, lácteos, legumbres): el cuerpo la aprovecha mejor así que toda de golpe.');
+  how.push('Suma 2 o 3 sesiones de cardio o de tu deporte por semana (las artes marciales cuentan) por el corazón y la resistencia.');
+  how.push('Duerme de 8 a 9 horas: el músculo se repara y crece mientras duermes, no en el gimnasio.');
+  if (r.teen) how.push('Estás creciendo: enfócate en comer suficiente y entrenar con buena técnica. Nada de dietas restrictivas ni de entrenar hasta reventarte.');
+  if (cond('renal')) how.push('Por tu riñón: la proteína sale de la comida, repartida en el día. Nada de proteína en polvo, creatina ni "quemadores" o "pre-entrenos" sin el visto bueno de tu nefrólogo.');
+  how.push('Sé constante: 8 semanas de entreno regular pesan más que cualquier semana perfecta suelta. Mide tu progreso por la fuerza que subes, no solo por la báscula.');
+  return how;
+}
+function bodyfatBand(bf, sex, teen) {
+  if (bf == null) return '';
+  let cat;
+  if (sex === 'm') cat = bf < 6 ? 'esencial' : bf < 14 ? 'atlético' : bf < 18 ? 'en forma' : bf < 25 ? 'promedio' : 'alto';
+  else cat = bf < 14 ? 'esencial' : bf < 21 ? 'atlético' : bf < 25 ? 'en forma' : bf < 32 ? 'promedio' : 'alto';
+  return '<div class="prev"><p class="sh-sec">Grasa corporal (estimada)</p>' +
+    '<div class="plan-top"><span class="big">' + fmtNum(bf, 1, 1) + '%</span><span class="unit">' + cat + '</span></div>' +
+    '<p class="hint">Estimación con el método US Navy (cintura y cuello). Es aproximada y cambia con cómo midas; ' +
+    (teen ? 'en personas que aún crecen varía mucho, así que tómala como referencia, no como una nota. ' : '') +
+    'Úsala para ver tu tendencia en el tiempo, no para obsesionarte con un número.</p></div>';
+}
 function shPlanResultHTML(st) {
   const r = st.res, i = st.in;
   const kinds = k => (k === 'p' ? ((i.cond || []).indexOf('renal') >= 0 ? 'max' : 'min') : k === 'kcal' ? (i.goal === 'bajar' && !r.teen ? 'max' : 'meta') : GOAL_KIND[k]);
@@ -239,7 +285,9 @@ function shPlanResultHTML(st) {
     (r.hideCal || r.hideKcal ? '' : '<div class="plan-top"><span class="big">' + fmtInt(r.kcal) + '</span><span class="unit">kcal al día</span></div>' +
       '<p class="hint">Tu gasto estimado es de ' + fmtInt(r.maint) + ' kcal al día.</p>') +
     '<div class="prev"><p class="sh-sec">Tus metas diarias</p>' + planRows({ ...r, water: r.water, sleep: r.sleep, steps: r.steps }, kinds) + '</div>' +
+    bodyfatBand(r.bodyfat, i.sex, r.teen) +
     '<ul class="plan-notes">' + r.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' +
+    '<div class="prev"><p class="sh-sec">Cómo lograrlo</p><ul class="plan-notes">' + planHow(i, r).map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' +
     '<form class="sh-form" data-form="sh-plansave" novalidate>' +
       '<p class="form-err" id="sh-err">' + esc(st.err || '') + '</p>' +
       '<button type="submit" class="btn" id="pl-save"' + (S.readonly ? ' disabled' : '') + '>Guardar mi plan</button>' +
@@ -250,7 +298,7 @@ function shPlanHTML(st) { return st.step === 'result' && st.res ? shPlanResultHT
 function submitPlanForm() {
   const st = S.sheet;
   if (!st || st.kind !== 'plan') return;
-  for (const f of ['birth', 'height', 'weight']) { const el = document.getElementById('pl-' + f); if (el) st.in[f] = el.value; }
+  for (const f of ['birth', 'height', 'weight', 'waist', 'neck', 'hip']) { const el = document.getElementById('pl-' + f); if (el) st.in[f] = el.value; }
   const r = computePlan(st.in);
   if (r.err) { sheetErr(st, r.err); return; }
   st.res = r;
@@ -268,11 +316,18 @@ function savePlan() {
   });
   saveProfile();
   const w = r1(parseNum(i.weight)), h = r1(parseNum(i.height));
-  if (latestOn('weight', tk) !== w || latestOn('height', tk) !== h) {
+  const extra = {};
+  const waist = r1(parseNum(i.waist)), neck = r1(parseNum(i.neck)), hip = r1(parseNum(i.hip));
+  if (waist > 0) extra.waist = waist;
+  if (neck > 0) extra.neck = neck;
+  if (hip > 0) extra.hip = hip;
+  if (r.bodyfat != null) extra.bodyfat = r.bodyfat;
+  const needM = latestOn('weight', tk) !== w || latestOn('height', tk) !== h || Object.keys(extra).length;
+  if (needM) {
     const ex = S.measures.find(m => m.date === tk);
-    if (ex) { ex.weight = w; ex.height = h; putDoc('measures/' + ex.id, strip(ex)); }
+    if (ex) { Object.assign(ex, { weight: w, height: h }, extra); putDoc('measures/' + ex.id, strip(ex)); }
     else {
-      const id = store.newId('measures'), data = { date: tk, weight: w, height: h, createdAt: Date.now() };
+      const id = store.newId('measures'), data = Object.assign({ date: tk, weight: w, height: h, createdAt: Date.now() }, extra);
       S.measures.push(Object.assign({ id }, data));
       S.measures.sort(byDate);
       putDoc('measures/' + id, data);
