@@ -57,10 +57,9 @@ module.exports = async function handler(req, res) {
 
   const body = readBody(req);
   const image = body && typeof body.image === 'string' ? body.image : '';
-  // data URL de imagen, máx ~5 MB
-  if (!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 5_000_000) {
-    return send(res, 400, { error: 'bad_image' });
-  }
+  const text = body && typeof body.text === 'string' ? body.text.trim().slice(0, 500) : '';
+  const hasImage = /^data:image\/(jpeg|png|webp);base64,/.test(image) && image.length <= 5_000_000;
+  if (!hasImage && !text) return send(res, 400, { error: 'bad_input' });
 
   // La sesión tiene que ser de una cuenta real de Ascend.
   let user = null;
@@ -83,10 +82,9 @@ module.exports = async function handler(req, res) {
         response_format: { type: 'json_object' },
         messages: [{
           role: 'user',
-          content: [
-            { type: 'text', text: PROMPT },
-            { type: 'image_url', image_url: { url: image, detail: 'low' } }
-          ]
+          content: hasImage
+            ? [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: image, detail: 'low' } }]
+            : [{ type: 'text', text: PROMPT + '\n\nNo hay foto. Estima a partir de esta descripción de la comida: "' + text + '"' }]
         }]
       })
     });

@@ -237,6 +237,6 @@ function shFoodSearchHTML(st) {
   return sheetTop('Agregar comida') +
     '<div class="field"><label class="lbl" for="sh-meal">Agregar a</label><select id="sh-meal" data-sh="meal">' + mealOptions(st.meal) + '</select></div>' +
     '<form data-form="sh-search" role="search" novalidate><label class="lbl sr" for="sh-q">Buscar alimento</label><input type="search" id="sh-q" data-sh="q" placeholder="Busca: arroz, huevo, arepa, yogur…" value="' + esc(st.q || '') + '" autocomplete="off" enterkeyhint="search"></form>' +
-    '<div class="row"><button type="button" class="btn sm" id="sh-photo" data-act="sh-photo">📷 Estimar por foto</button><button type="button" class="btn sm quiet" id="sh-scan" data-act="sh-scan">Escanear código de barras</button><button type="button" class="btn sm quiet" id="sh-new" data-act="sh-new">Crear alimento</button></div>' +
+    '<div class="row"><button type="button" class="btn sm" id="sh-photo" data-act="sh-photo">📷 Estimar por foto</button><button type="button" class="btn sm" id="sh-desc" data-act="sh-desc">✏️ Describir comida</button><button type="button" class="btn sm quiet" id="sh-scan" data-act="sh-scan">Escanear código de barras</button><button type="button" class="btn sm quiet" id="sh-new" data-act="sh-new">Crear alimento</button></div>' +
     '<div id="sh-res">' + foodResultsHTML(st) + '</div>';
 }

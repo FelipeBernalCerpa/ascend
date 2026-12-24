@@ -304,7 +304,22 @@ function metersHTML(c) {
   const kg = Number(goals.kcal) || 0, pg = Number(goals.p) || 0, sgoal = Number(S.settings.stepGoal) || 0;
   const steps = Number(c.day.steps) || 0;
   const none = '<small>Sin registro</small>';
-  return '<div id="card-meters" class="meters" role="group" aria-label="Resumen del día">' +
+  let rem = '';
+  if ((kg || pg) && nu.count) {
+    const parts = [];
+    if (kg) {
+      const left = Math.round(kg - nu.kcal);
+      parts.push(left >= 0 ? 'Te quedan <b>' + fmtInt(left) + '</b> kcal' : '<b>' + fmtInt(-left) + '</b> kcal de más');
+    }
+    if (pg) {
+      const lp = pg - nu.p;
+      parts.push(lp > 0.5 ? 'faltan <b>' + fmtNut('p', lp) + '</b> g de proteína' : 'proteína cumplida ✓');
+    }
+    rem = '<div class="rem-line">' + parts.join(' · ') + '</div>';
+  } else if (kg || pg) {
+    rem = '<div class="rem-line rem-empty">Registra una comida para ver cuánto te queda.</div>';
+  }
+  return '<div id="card-meters" class="meters" role="group" aria-label="Resumen del día">' + rem +
     (medsOn() ? meter('Medicinas', st.doses ? st.taken + '<small>/' + st.doses + '</small>' : '<small>Sin tomas</small>', st.doses ? st.taken / st.doses : 0, '') : '') +
     meter('Agua', fmtNum(st.water / 1000, 2) + '<small> / ' + fmtNum(st.goal / 1000, 2) + ' L</small>', st.water / st.goal, 'water') +
     meter('Calorías', nu.count ? fmtInt(nu.kcal) + '<small> ' + (kg ? '/ ' + fmtInt(kg) : 'kcal') + '</small>' : none, kg ? nu.kcal / kg : null, kg && goalKind('kcal') === 'max' && nu.kcal > kg ? 'camel over' : 'camel') +

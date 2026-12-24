@@ -68,6 +68,35 @@ function photoFood(meal) {
   inp.click();
 }
 
+/* --- Describir la comida por texto (IA) --- */
+async function describeFood(meal) {
+  if (S.readonly || !S.daysLoaded || S_photoBusy) return;
+  const m = meal || guessMeal();
+  const text = (window.prompt('Describe tu comida (ej. "almuerzo: bandeja paisa y un jugo de mora"):') || '').trim();
+  if (!text) return;
+  S_photoBusy = true;
+  toast('Estimando…');
+  try {
+    const tok = await authToken();
+    if (!tok) { toast('Inicia sesión para usar la IA.'); return; }
+    const res = await fetch('/api/food-photo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ text, meal: m })
+    });
+    if (res.status === 503) { toast('La IA aún no está activa (falta la clave de OpenAI en el servidor).'); return; }
+    if (!res.ok) { toast('No se pudo estimar. Intenta de nuevo.'); return; }
+    const out = await res.json();
+    const list = Array.isArray(out.items) ? out.items : [];
+    if (!list.length) { toast(out.note || 'No pude estimar esa comida.'); return; }
+    const now = Date.now();
+    const entries = list.map(it => ({ id: uid(), m, name: it.name, src: 'ai', ref: '', amt: 1, u: 'porción (IA)', g: Number(it.g || it.grams) || 100, l: 0, n: it.n, at: now }));
+    const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
+    if (ok) { closeSheet(); renderHoy(['food', 'meters', 'act']); toast('Agregado (estimado): ' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '. Ajusta lo que necesites.'); }
+  } catch (e) { toast('No se pudo estimar.'); }
+  finally { S_photoBusy = false; }
+}
+
 /* Reduce la imagen antes de subirla (más rápido y barato). */
 function shrinkImage(file, maxDim, quality) {
   return new Promise((resolve, reject) => {
@@ -389,6 +418,7 @@ function extClick(act, el, id) {
     case 'sh-offpick': pickOff(el.dataset.code); return;
     case 'sh-off': runOffSearch(); return;
     case 'sh-photo': photoFood(st && st.meal); return;
+    case 'sh-desc': describeFood(st && st.meal); return;
     case 'sh-scan': goStep('scan', { scan: { msg: '' } }); return;
     case 'sh-new': goStep('custom', { cf: { basis: 'g', name: st && st.q ? String(st.q).trim() : '' } }); return;
     case 'sh-code-new': { const sc = (st && st.scan) || {}; goStep('custom', { cf: { basis: 'g', code: sc.code || '', name: sc.name || '' } }); return; }

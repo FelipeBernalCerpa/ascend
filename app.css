@@ -638,3 +638,8 @@ details.cat summary small{font-family:var(--f-mono);color:var(--muted);font-weig
 .dt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
 .dt-wd{color:var(--muted);font-size:.9em}
 .dt-row input[type=time]{width:130px}
+
+/* línea de "cuánto te queda" (tipo Fitia) */
+.rem-line{grid-column:1/-1;text-align:center;font-size:15px;padding:6px 10px 2px;color:var(--fg,#111)}
+.rem-line b{font-weight:700}
+.rem-line.rem-empty{color:var(--muted,#888);font-size:13px;font-weight:400}
