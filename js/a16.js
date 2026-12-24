@@ -123,7 +123,7 @@ function planProfileHTML() {
   const p = prof(), dis = S.readonly || !S.loaded.profile ? ' disabled' : '';
   const bits = [goalLabel(p.goal), labelsOf(CONDITIONS, p.cond).join(', ')].filter(Boolean);
   return '<div class="row plan-actions">' + (bits.length ? '<span class="plan-sub">' + esc(bits.join(' · ')) + '</span>' : '') +
-    '<button type="button" class="btn sm ghost" id="prof-plan" data-act="plan-open"' + dis + '>' + (profileGoal() ? 'Recalcular mi plan' : 'Armar mi plan') + '</button></div>';
+    '<button type="button" class="btn sm ghost" id="prof-plan" data-act="plan-open"' + dis + '>' + (profileGoal() ? 'Renovar mis objetivos' : 'Armar mi plan') + '</button></div>';
 }
 function privacyInner() {
   return '<p>Tus registros (comida, medicamentos, medidas, exámenes y notas) se guardan en tu cuenta, en servidores de Supabase. Las reglas de la base de datos hacen que solo tu cuenta pueda leerlos o cambiarlos.</p>' +
