@@ -209,3 +209,18 @@ FOODS.push(
   FD('salsa_champinones', 'Salsa de champiñones', 12, [90, 2.5, 6, 2, 0.8, 6.5, 3, 350], [['¼ taza', 60]], 'a', 'hongos pasta'),
   FD('salsa_alfredo', 'Salsa Alfredo', 12, [200, 4, 5, 2, 0.2, 18, 11, 600], [['¼ taza', 60]], 'a', 'crema pasta')
 );
+
+/* Platos típicos ARMADOS por ingredientes: con "Aplicar sueltos" se desglosan
+   y puedes quitar, cambiar o ajustar cada cosa según cómo lo comes en tu región. */
+BUILTIN_RECIPES.push(
+  { id: 't_bandeja', g: 'alm', name: 'Bandeja paisa (desglosada)', items: [['frijol_c', 177], ['arroz_c', 158], ['molida', 70], ['chicharron', 40], ['chorizo', 70], ['huevo_frito', 46], ['maduro', 90], ['arepa', 50], ['aguacate', 60]] },
+  { id: 't_sancocho', g: 'alm', name: 'Sancocho completo (desglosado)', items: [['sancocho', 450], ['arroz_c', 158], ['aguacate', 60], ['arepa', 50], ['limon', 10]] },
+  { id: 't_ajiaco', g: 'alm', name: 'Ajiaco santafereño (desglosado)', items: [['ajiaco', 450], ['arroz_c', 79], ['aguacate', 60], ['crema_leche', 15]] },
+  { id: 't_lechona', g: 'alm', name: 'Lechona con arepa (desglosada)', items: [['lechona', 200], ['arepa', 50], ['arroz_c', 79]] },
+  { id: 't_mondongo', g: 'alm', name: 'Mondongo con arroz y aguacate', items: [['mondongo', 350], ['arroz_c', 158], ['aguacate', 60], ['arepa', 50]] },
+  { id: 't_pescado_coco', g: 'alm', name: 'Pescado frito con arroz de coco y patacón', items: [['mojarra_frita', 150], ['arroz_coco', 160], ['patacon', 80], ['ensalada', 100]] },
+  { id: 't_bistec', g: 'alm', name: 'Bistec a caballo con arroz y papa', items: [['res', 150], ['huevo_frito', 46], ['arroz_c', 158], ['papa_c', 75]] },
+  { id: 't_salchipapa', g: 'cen', name: 'Salchipapa completa', items: [['salchipapa', 300], ['salsa_tomate', 20], ['gaseosa', 355]] },
+  { id: 't_corrientazo', g: 'alm', name: 'Corrientazo (sopa, seco y jugo)', items: [['sopa', 300], ['pechuga', 120], ['arroz_c', 158], ['frijol_c', 100], ['maduro', 90], ['jugo_agua', 250]] },
+  { id: 't_asado', g: 'alm', name: 'Asado con chorizo, papa y arepa', items: [['res', 150], ['chorizo', 70], ['papa_c', 150], ['arepa', 50], ['guacamole', 60]] }
+);
