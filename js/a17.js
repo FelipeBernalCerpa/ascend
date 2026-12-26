@@ -61,6 +61,7 @@ function applyProposal(i) {
 function planClick(act, el, id) {
   const st = S.sheet;
   switch (act) {
+    case 'theme-set': applyTheme(el.dataset.v); renderAjustes(); return true;
     case 'plan-open': openPlan(); return true;
     case 'pl-pick':
       if (!st || st.kind !== 'plan') return true;

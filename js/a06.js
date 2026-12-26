@@ -302,6 +302,7 @@ function metersHTML(c) {
   const sg = Number(S.settings.sleepGoal) || 8.5;
   const nu = dayNutri(c.day), goals = S.settings.nutri || {};
   const kg = Number(goals.kcal) || 0, pg = Number(goals.p) || 0, sgoal = Number(S.settings.stepGoal) || 0;
+  const cg = Number(goals.c) || 0, fg = Number(goals.f) || 0;
   const steps = Number(c.day.steps) || 0;
   const none = '<small>Sin registro</small>';
   let rem = '';
@@ -319,14 +320,49 @@ function metersHTML(c) {
   } else if (kg || pg) {
     rem = '<div class="rem-line rem-empty">Registra una comida para ver cuánto te queda.</div>';
   }
+  const otherMeters =
+    (medsOn() ? meter('Medicinas', st.doses ? st.taken + '<small>/' + st.doses + '</small>' : '<small>Sin tomas</small>', st.doses ? st.taken / st.doses : 0, '') : '') +
+    meter('Agua', fmtNum(st.water / 1000, 2) + '<small> / ' + fmtNum(st.goal / 1000, 2) + ' L</small>', st.water / st.goal, 'water') +
+    meter('Sueño', st.hrs == null ? none : fmtNum(st.hrs, 1) + '<small> h</small>', st.hrs == null ? 0 : st.hrs / sg, 'sleep') +
+    meter('Pasos', steps ? fmtInt(steps) + (sgoal ? '<small> / ' + fmtK(sgoal) + '</small>' : '') : none, sgoal ? steps / sgoal : null, 'steps');
+
+  if (kg) {
+    // Vista tipo Fitia: arco de calorías + macros, y debajo el resto de metas.
+    const over = goalKind('kcal') === 'max' && nu.kcal > kg;
+    const hero = '<div class="dayhero">' +
+      '<div class="dh-cal">' + calArc(kg ? nu.kcal / kg : 0, over) +
+        '<div class="dh-cal-c"><b>' + (nu.count ? fmtInt(nu.kcal) : '0') + '</b><span>/ ' + fmtInt(kg) + ' kcal</span></div></div>' +
+      (rem || '') +
+      '<div class="dh-macros">' +
+        macroCol('Proteínas', nu.p, pg, 'p') +
+        macroCol('Carbs', nu.c, cg, 'c') +
+        macroCol('Grasas', nu.f, fg, 'f') +
+      '</div></div>';
+    return '<div id="card-meters" class="meters" role="group" aria-label="Resumen del día">' + hero + otherMeters + '</div>';
+  }
+  // Sin meta de calorías: vista clásica de medidores.
   return '<div id="card-meters" class="meters" role="group" aria-label="Resumen del día">' + rem +
     (medsOn() ? meter('Medicinas', st.doses ? st.taken + '<small>/' + st.doses + '</small>' : '<small>Sin tomas</small>', st.doses ? st.taken / st.doses : 0, '') : '') +
     meter('Agua', fmtNum(st.water / 1000, 2) + '<small> / ' + fmtNum(st.goal / 1000, 2) + ' L</small>', st.water / st.goal, 'water') +
-    meter('Calorías', nu.count ? fmtInt(nu.kcal) + '<small> ' + (kg ? '/ ' + fmtInt(kg) : 'kcal') + '</small>' : none, kg ? nu.kcal / kg : null, kg && goalKind('kcal') === 'max' && nu.kcal > kg ? 'camel over' : 'camel') +
-    meter('Proteína', nu.count ? fmtNut('p', nu.p) + '<small> ' + (pg ? '/ ' + fmtNut('p', pg) + ' g' : 'g') + '</small>' : none, pg ? nu.p / pg : null, pg && goalKind('p') === 'max' && nu.p > pg ? 'over' : '') +
+    meter('Calorías', nu.count ? fmtInt(nu.kcal) + '<small> kcal</small>' : none, null, 'camel') +
+    meter('Proteína', nu.count ? fmtNut('p', nu.p) + '<small> ' + (pg ? '/ ' + fmtNut('p', pg) + ' g' : 'g') + '</small>' : none, pg ? nu.p / pg : null, '') +
     meter('Sueño', st.hrs == null ? none : fmtNum(st.hrs, 1) + '<small> h</small>', st.hrs == null ? 0 : st.hrs / sg, 'sleep') +
     meter('Pasos', steps ? fmtInt(steps) + (sgoal ? '<small> / ' + fmtK(sgoal) + '</small>' : '') : none, sgoal ? steps / sgoal : null, 'steps') +
   '</div>';
+}
+function calArc(pct, over) {
+  const p = Math.max(0, Math.min(1, pct || 0)), len = 219.9;
+  const col = over ? 'var(--crit)' : 'var(--accent)';
+  return '<svg class="arc" viewBox="0 0 160 94" width="100%" height="94" aria-hidden="true">' +
+    '<path d="M12 84 A68 68 0 0 1 148 84" fill="none" stroke="var(--sunk)" stroke-width="11" stroke-linecap="round"/>' +
+    '<path d="M12 84 A68 68 0 0 1 148 84" fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + len + '" stroke-dashoffset="' + (len * (1 - p)) + '"/>' +
+  '</svg>';
+}
+function macroCol(lbl, val, goal, key) {
+  const pct = goal ? val / goal : 0;
+  return '<div class="mc"><span class="mc-l">' + lbl + '</span>' +
+    '<span class="mc-v">' + fmtNut(key, val) + '<small>' + (goal ? ' / ' + fmtNut(key, goal) : '') + ' g</small></span>' +
+    '<span class="mc-bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, pct)) * 100) + '%"></i></span></div>';
 }
 function medsHTML(c) {
   if (!medsOn()) return '';

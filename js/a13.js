@@ -144,6 +144,21 @@ function medRowHTML(m) {
     '<div class="med-btns"><button type="button" class="xbtn" id="me-' + m.id + '" data-act="med-edit" data-id="' + esc(m.id) + '"' + ro() + '>Editar</button>' +
     '<button type="button" class="xbtn' + (armed ? ' armed' : '') + '" id="mx-' + m.id + '" data-act="med-del" data-id="' + esc(m.id) + '"' + ro() + '>' + (armed ? '¿Eliminar?' : 'Eliminar') + '</button></div></div>';
 }
+function currentTheme() { try { return localStorage.getItem('ascend.theme') || 'system'; } catch (e) { return 'system'; } }
+function applyTheme(v) {
+  try {
+    if (v === 'dark' || v === 'light') document.documentElement.setAttribute('data-theme', v);
+    else { document.documentElement.removeAttribute('data-theme'); v = 'system'; }
+    localStorage.setItem('ascend.theme', v);
+  } catch (e) {}
+}
+function themeCardHTML() {
+  const t = currentTheme();
+  const opt = (v, l) => '<button type="button" class="tgl" data-act="theme-set" data-v="' + v + '" aria-pressed="' + (t === v) + '">' + l + '</button>';
+  return '<section class="card"><div class="card-h"><h2>Apariencia</h2></div>' +
+    '<div class="toggles wide">' + opt('system', 'Sistema') + opt('light', 'Claro') + opt('dark', 'Oscuro') + '</div>' +
+    '<p class="hint">"Sistema" sigue el modo claro u oscuro de tu teléfono.</p></section>';
+}
 function renderAjustes() {
   const root = $('#view-ajustes');
   if (!root) return;
@@ -160,6 +175,7 @@ function renderAjustes() {
   ).join('');
   const wipeArmed = S.confirmDel === 'wipe';
   swap(root,
+    themeCardHTML() +
     appSettingsCardHTML() +
     (medsOn() ?
     '<section class="card" id="card-medsed"><div class="card-h"><h2>Medicamentos</h2><span class="meta">' + S.meds.filter(m => m.active).length + ' activos</span></div>' +
