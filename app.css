@@ -662,3 +662,95 @@ details.cat summary small{font-family:var(--f-mono);color:var(--muted);font-weig
 .tgl.big .tgl-tx small{font-family:var(--f-mono,monospace);font-size:11px;color:var(--muted,#888);font-weight:500}
 .tgl.big[aria-pressed="true"] .tgl-tx small{color:inherit;opacity:.8}
 @media (max-width:360px){.tgl-grid{grid-template-columns:1fr}}
+
+/* =====================================================================
+   Pulido visual v2 — profundidad, elevación y acento (dic 2026)
+   Capa aditiva: sobrescribe tokens y componentes clave sin cambiar la
+   estructura. Pensada para light y dark.
+   ===================================================================== */
+:root{
+  --r-sm:11px; --r-md:17px;
+  --shadow:0 1px 2px rgba(19,27,23,.05), 0 2px 8px rgba(19,27,23,.05);
+  --shadow-md:0 2px 6px rgba(19,27,23,.07), 0 8px 24px rgba(19,27,23,.08);
+  --shadow-lg:0 10px 34px rgba(19,27,23,.14);
+  --shadow-accent:0 6px 18px color-mix(in srgb, var(--accent) 38%, transparent);
+  --ring:color-mix(in srgb, var(--accent) 22%, transparent);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35);
+  --shadow-md:0 2px 8px rgba(0,0,0,.45), 0 10px 28px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+  --shadow-accent:0 6px 20px color-mix(in srgb, var(--accent) 45%, transparent);
+}}
+:root[data-theme="dark"]{
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35);
+  --shadow-md:0 2px 8px rgba(0,0,0,.45), 0 10px 28px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+  --shadow-accent:0 6px 20px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Fondo con un leve degradado en vez de plano */
+body{
+  background:
+    radial-gradient(1200px 500px at 100% -5%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+}
+
+/* Tarjetas con elevación y un brillo sutil arriba */
+.card{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 97%, var(--fg)) 0%, var(--surface) 42%);
+  border-color:color-mix(in srgb, var(--line) 70%, transparent);
+  box-shadow:var(--shadow-md);
+  border-radius:var(--r-md);
+}
+
+/* Barra superior y navegación con más presencia */
+.bar{border-bottom-color:color-mix(in srgb, var(--line) 60%, transparent)}
+.tabs{
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top-color:color-mix(in srgb, var(--line) 60%, transparent);
+  box-shadow:0 -6px 24px rgba(19,27,23,.06);
+}
+.tab{position:relative;transition:color .18s ease}
+.tab svg{transition:transform .18s ease}
+.tab[aria-current="page"] svg{transform:translateY(-1px) scale(1.06)}
+.tab[aria-current="page"]::before{
+  content:"";position:absolute;top:6px;width:34px;height:30px;border-radius:999px;
+  background:color-mix(in srgb, var(--accent) 15%, transparent);z-index:-1;
+}
+
+/* Botón principal con volumen y rebote al tocar */
+.btn{
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 60%);
+  box-shadow:var(--shadow-accent);
+  transition:transform .12s ease, box-shadow .18s ease, filter .18s ease;
+}
+.btn:active{transform:translateY(1px) scale(.985);box-shadow:0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent)}
+.btn.sm{box-shadow:0 3px 10px color-mix(in srgb, var(--accent) 26%, transparent)}
+.btn.ghost,.btn.quiet{background:transparent;box-shadow:none}
+.btn.quiet{background:var(--surface);box-shadow:var(--shadow)}
+.btn.water{background:linear-gradient(180deg, color-mix(in srgb, var(--water) 88%, #fff), var(--water));box-shadow:0 6px 18px color-mix(in srgb, var(--water) 34%, transparent)}
+.btn.danger{background:linear-gradient(180deg, color-mix(in srgb, var(--crit) 90%, #fff), var(--crit));box-shadow:0 6px 18px color-mix(in srgb, var(--crit) 32%, transparent)}
+.btn:disabled{box-shadow:none}
+
+/* Tiles del resumen y bloques de vista previa, más tangibles */
+.prev{box-shadow:var(--shadow);border-color:color-mix(in srgb, var(--line) 70%, transparent)}
+.navbtn{box-shadow:var(--shadow);transition:transform .12s ease}
+.navbtn:active{transform:scale(.94)}
+
+/* Toggles grandes del asistente: selección con anillo y elevación */
+.tgl{transition:transform .12s ease, box-shadow .18s ease, background .18s ease}
+.tgl.big{box-shadow:var(--shadow)}
+.tgl.big:active{transform:scale(.98)}
+.tgl[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ring), var(--shadow)}
+.tgl.big[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent), var(--shadow-md);background:color-mix(in srgb, var(--accent-soft) 85%, var(--surface))}
+.chip[aria-pressed="true"]{box-shadow:0 0 0 1.5px var(--ring)}
+
+/* Barra de progreso del asistente con degradado */
+.wiz-bar span{background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent))}
+
+/* Hojas (sheets): resultado con un poco de aire */
+.prev, .tgl.big{border-radius:var(--r-sm)}
