@@ -364,6 +364,36 @@ function macroCol(lbl, val, goal, key) {
     '<span class="mc-v">' + fmtNut(key, val) + '<small>' + (goal ? ' / ' + fmtNut(key, goal) : '') + ' g</small></span>' +
     '<span class="mc-bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, pct)) * 100) + '%"></i></span></div>';
 }
+/* Recomienda qué comer para completar las calorías/proteína que te quedan hoy. */
+const SUG_POOL = [['pechuga', 'meat'], ['atun', 'fish'], ['huevo', 'egg'], ['clara', 'egg'], ['griego', 'dairy'], ['queso_camp', 'dairy'], ['leche', 'dairy'], ['frijol_c', 'veg'], ['mani', 'veg'], ['avena', 'veg'], ['banano', 'veg'], ['arroz_c', 'veg'], ['pan', 'veg'], ['aguacate', 'veg']];
+function sugerenciasHTML(c) {
+  const goals = S.settings.nutri || {}, kg = Number(goals.kcal) || 0, pg = Number(goals.p) || 0;
+  if (!kg || S.readonly || !S.daysLoaded) return '';
+  const nu = dayNutri(c.day), remK = kg - nu.kcal, remP = pg ? pg - nu.p : 0;
+  if (remK < 150) return '';            // ya casi completó el día
+  const diet = (S.profile && S.profile.diet) || [];
+  const noMeat = diet.indexOf('vegetariano') >= 0 || diet.indexOf('vegano') >= 0;
+  const noAnimal = diet.indexOf('vegano') >= 0;
+  const noLact = diet.indexOf('sin_lactosa') >= 0;
+  const okTag = t => (noAnimal ? t === 'veg' : noMeat ? (t !== 'meat' && t !== 'fish') : true) && !(noLact && t === 'dairy');
+  const wantProtein = remP > 12;
+  const cands = SUG_POOL.filter(p => okTag(p[1])).map(p => {
+    const f = typeof FOOD_BY !== 'undefined' ? FOOD_BY[p[0]] : null;
+    if (!f) return null;
+    const g = (f.units[0] && f.units[0].g) || 100;
+    return { f, g, kcal: f.v[0] * g / 100, prot: f.v[1] * g / 100 };
+  }).filter(Boolean).filter(x => x.kcal <= remK * 1.1 + 70);
+  cands.sort((a, b) => wantProtein ? (b.prot / Math.max(1, b.kcal)) - (a.prot / Math.max(1, a.kcal)) : Math.abs(a.kcal - remK / 2) - Math.abs(b.kcal - remK / 2));
+  const pick = cands.slice(0, 3);
+  if (!pick.length) return '';
+  const head = '<div class="card-h"><h2>Para completar tu día</h2><span class="meta">te quedan ' + fmtInt(Math.round(remK)) + ' kcal' + (wantProtein ? ' · ' + fmtNut('p', remP) + ' g prot' : '') + '</span></div>';
+  const rows = pick.map(x =>
+    '<div class="fres-row"><button type="button" class="fres" data-act="sug-add" data-ref="' + esc(x.f.id) + '"><span class="fres-n">' + esc(x.f.name) + '</span>' +
+    '<span class="fres-m">' + fmtInt(Math.round(x.kcal)) + ' kcal · ' + fmtNut('p', x.prot) + ' g prot · ' + fmtInt(x.g) + ' g</span></button>' +
+    '<button type="button" class="btn sm fres-apply" data-act="sug-add" data-ref="' + esc(x.f.id) + '">Agregar</button></div>').join('');
+  const tip = wantProtein ? '<p class="hint">Te falta proteína: estas opciones te ayudan a completarla. Toca una para ajustar la porción.</p>' : '<p class="hint">Opciones que caben en lo que te queda hoy. Toca una para ajustar la porción.</p>';
+  return '<section id="card-sug" class="card">' + head + '<div class="fres-list">' + rows + '</div>' + tip + '</section>';
+}
 function medsHTML(c) {
   if (!medsOn()) return '';
   const head = meta => '<div class="card-h"><h2>Medicamentos</h2><span class="meta">' + (meta ? meta + ' · ' : '') + '<button type="button" class="link inline" id="meds-edit" data-act="meds-edit">Editar</button></span></div>';

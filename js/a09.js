@@ -248,7 +248,7 @@ function submitQty() {
   if (!ok) return;
   if (full) { sheetErr(st, 'Llegaste al máximo de alimentos para un día.'); return; }
   if (f.src === 'off') cacheOff(f);
-  renderHoy(['food', 'meters', 'act']);
+  renderHoy(['food', 'sug', 'meters', 'act']);
   if (st.editId) { closeSheet(); toast('Cantidad actualizada.'); return; }
   toast('Agregado a ' + mealLabel(entry.m).toLowerCase() + ': ' + f.name + ' (' + fmtInt(g) + ' ' + unitOf(f.liquid) + ').');
   goStep('search', { q: '', food: null, off: null });

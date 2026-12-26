@@ -350,8 +350,8 @@ function v9Click(act, el, id) {
   return false;
 }
 
-const HOY_ORDER = ['game', 'daynav', 'meters', 'meds', 'water', 'food', 'act', 'boost', 'reto', 'sleep', 'feel', 'notes'];
-const HOY = { game: gameCardHTML, daynav: daynavHTML, meters: metersHTML, meds: medsHTML, water: waterHTML, food: foodHTML, act: actHTML, boost: boostHTML, reto: retoCardHTML, sleep: sleepHTML, feel: feelHTML, notes: notesHTML };
+const HOY_ORDER = ['game', 'daynav', 'meters', 'meds', 'water', 'food', 'sug', 'act', 'boost', 'reto', 'sleep', 'feel', 'notes'];
+const HOY = { game: gameCardHTML, daynav: daynavHTML, meters: metersHTML, meds: medsHTML, water: waterHTML, food: foodHTML, sug: sugerenciasHTML, act: actHTML, boost: boostHTML, reto: retoCardHTML, sleep: sleepHTML, feel: feelHTML, notes: notesHTML };
 function renderHoy(parts) {
   const root = $('#view-hoy');
   if (!root) return;

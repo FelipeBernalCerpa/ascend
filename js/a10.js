@@ -21,7 +21,7 @@ function applyRecipe(recId, meal) {
   const now = Date.now();
   const entries = r.items.map(e => ({ id: uid(), m, name: e.name, src: e.src, ref: e.ref, amt: e.amt, u: e.u, g: e.g, l: e.l ? 1 : 0, n: e.n, at: now }));
   const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
-  if (ok) { closeSheet(); renderHoy(['food', 'meters', 'act']); toast('Aplicada: ' + r.name + ' (' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '). Ya puedes ajustar.'); }
+  if (ok) { closeSheet(); renderHoy(['food', 'sug', 'meters', 'act']); toast('Aplicada: ' + r.name + ' (' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '). Ya puedes ajustar.'); }
 }
 
 /* --- Estimar comida por foto (IA de visión, OpenAI) --- */
@@ -58,7 +58,7 @@ function photoFood(meal) {
       const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
       if (ok) {
         closeSheet();
-        renderHoy(['food', 'meters', 'act']);
+        renderHoy(['food', 'sug', 'meters', 'act']);
         toast('Foto: ' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + ' (estimado). Ajusta lo que necesites.');
       }
     } catch (e) {
@@ -92,7 +92,7 @@ async function describeFood(meal) {
     const now = Date.now();
     const entries = list.map(it => ({ id: uid(), m, name: it.name, src: 'ai', ref: '', amt: 1, u: 'porción (IA)', g: Number(it.g || it.grams) || 100, l: 0, n: it.n, at: now }));
     const ok = mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(entries).slice(0, MAX_FOOD); });
-    if (ok) { closeSheet(); renderHoy(['food', 'meters', 'act']); toast('Agregado (estimado): ' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '. Ajusta lo que necesites.'); }
+    if (ok) { closeSheet(); renderHoy(['food', 'sug', 'meters', 'act']); toast('Agregado (estimado): ' + entries.length + (entries.length === 1 ? ' alimento' : ' alimentos') + '. Ajusta lo que necesites.'); }
   } catch (e) { toast('No se pudo estimar.'); }
   finally { S_photoBusy = false; }
 }
@@ -156,7 +156,7 @@ function repeatMeal(meal) {
   if (!items.length) return;
   const now = Date.now();
   if (mutDay(S.viewKey, d => { d.food = (Array.isArray(d.food) ? d.food : []).concat(items.map(e => Object.assign(clone(e), { id: uid(), at: now }))).slice(0, MAX_FOOD); })) {
-    renderHoy(['food', 'meters', 'act']);
+    renderHoy(['food', 'sug', 'meters', 'act']);
     toast('Copiado de ayer: ' + items.length + (items.length === 1 ? ' alimento.' : ' alimentos.'));
   }
 }
@@ -380,6 +380,12 @@ function extClick(act, el, id) {
       openSheet({ kind: 'food', step: 'search', meal: el.dataset.meal || guessMeal(), q: '' });
       return;
     case 'food-repeat': repeatMeal(el.dataset.meal); return;
+    case 'sug-add': {
+      if (S.readonly || !S.daysLoaded) return;
+      const f = FOOD_BY[el.dataset.ref];
+      if (f) openSheet({ kind: 'food', step: 'qty', food: f, meal: guessMeal(), unit: (f.units[0] && f.units[0].u) || 'g', amt: 1, err: '' });
+      return;
+    }
     case 'rec-apply': applyRecipe(el.dataset.ref, el.dataset.meal); return;
     case 'rec-new': {
       const items = (getDay(S.viewKey).food || []).filter(e => e.m === el.dataset.meal);
@@ -389,7 +395,7 @@ function extClick(act, el, id) {
     }
     case 'fe-edit': editEntry(id); return;
     case 'fe-del':
-      confirmOrDo('fe:' + id, () => { mutDay(S.viewKey, d => { d.food = (d.food || []).filter(e => e.id !== id); }); }, () => renderHoy(['food', 'meters', 'act']));
+      confirmOrDo('fe:' + id, () => { mutDay(S.viewKey, d => { d.food = (d.food || []).filter(e => e.id !== id); }); }, () => renderHoy(['food', 'sug', 'meters', 'act']));
       return;
     case 'act-add':
       if (S.readonly || !S.daysLoaded) return;
