@@ -210,6 +210,16 @@ FOODS.push(
   FD('salsa_alfredo', 'Salsa Alfredo', 12, [200, 4, 5, 2, 0.2, 18, 11, 600], [['¼ taza', 60]], 'a', 'crema pasta')
 );
 
+/* v6: suplementos de gym y energéticas que faltaban */
+FOODS.push(
+  FD('caseina', 'Caseína (proteína en polvo)', 0, [360, 80, 8, 3, 1, 3, 1, 400], [['scoop', 30]], '', 'proteina lenta'),
+  FD('pre_entreno', 'Pre-entreno (en polvo)', 7, [120, 4, 16, 3, 0, 0, 0, 800], [['scoop (dosis)', 10]], 'a', 'preworkout c4'),
+  FD('bcaa', 'Aminoácidos BCAA', 0, [120, 20, 6, 2, 0, 0, 0, 120], [['scoop', 10]], 'a', 'aminoacidos eaa'),
+  FD('ganador_peso', 'Ganador de peso (mass gainer)', 0, [380, 15, 70, 10, 3, 4, 1.5, 250], [['scoop grande', 100]], '', 'mass gainer serious'),
+  FD('speed_max', 'Speed Max (energética)', 6, [45, 0, 11, 11, 0, 0, 0, 30], [['lata', 250]], 'l', 'energizante'),
+  FD('suero_oral', 'Suero oral / electrolitos', 6, [25, 0, 6, 6, 0, 0, 0, 200], [['vaso', 250]], 'l', 'pedialyte electrolit suerox')
+);
+
 /* Platos típicos ARMADOS por ingredientes: con "Aplicar sueltos" se desglosan
    y puedes quitar, cambiar o ajustar cada cosa según cómo lo comes en tu región. */
 BUILTIN_RECIPES.push(
