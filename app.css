@@ -754,3 +754,53 @@ body{
 
 /* Hojas (sheets): resultado con un poco de aire */
 .prev, .tgl.big{border-radius:var(--r-sm)}
+
+/* =====================================================================
+   Pulido visual v3 — más marcado y visible (dic 2026)
+   ===================================================================== */
+:root{
+  --r-md:20px; --r-sm:13px;
+  --shadow:0 2px 6px rgba(19,27,23,.08), 0 6px 16px rgba(19,27,23,.08);
+  --shadow-md:0 4px 12px rgba(19,27,23,.10), 0 14px 34px rgba(19,27,23,.12);
+}
+:root{ --bg:#E6ECE8; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --bg:#0B100E; }}
+:root[data-theme="dark"]{ --bg:#0B100E; }
+
+/* Fondo con halo verde más perceptible */
+body{
+  background:
+    radial-gradient(1100px 480px at 100% -8%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 68%),
+    radial-gradient(900px 420px at -10% 8%, color-mix(in srgb, var(--water) 9%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+}
+
+/* Tarjetas claramente elevadas, más redondeadas, con filo de acento arriba */
+.card{
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-md);
+  border:1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--water)));
+  opacity:.9;
+}
+.card-h h2{letter-spacing:-.01em}
+
+/* Nav inferior: sección activa con pastilla rellena de acento */
+.tab[aria-current="page"]{color:var(--accent);font-weight:800}
+.tab[aria-current="page"]::before{
+  content:"";position:absolute;top:5px;width:44px;height:32px;border-radius:999px;
+  background:color-mix(in srgb, var(--accent) 22%, transparent);z-index:-1;
+}
+.tabs{box-shadow:0 -10px 30px rgba(19,27,23,.10)}
+
+/* Botón principal con más volumen */
+.btn{box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent)}
+
+/* Encabezado del día más grande y con acento */
+.daynav h1{font-size:26px}
