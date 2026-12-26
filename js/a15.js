@@ -324,7 +324,11 @@ function shPlanFormHTML(st) {
 }
 function planRows(v, kinds) {
   const KW = { meta: '', max: ' · máx.', min: ' · mín.' };
-  const rows = NUTRIENTS.map(n => [n.label + KW[kinds(n.k)], v[n.k] == null ? null : fmtNut(n.k, v[n.k]) + ' ' + n.unit]);
+  // Ocultar micronutrientes (zinc, calcio, vitaminas…) cuando no tienen número:
+  // no es útil verlos todos como "Tu médico". Solo se muestran los macros y lo
+  // que tu médico sí define (proteína, sodio) aunque vayan sin cifra.
+  const rows = NUTRIENTS.filter(n => !(n.grp === 'micro' && v[n.k] == null))
+    .map(n => [n.label + KW[kinds(n.k)], v[n.k] == null ? null : fmtNut(n.k, v[n.k]) + ' ' + n.unit]);
   rows.push(['Agua', v.water == null ? null : fmtInt(v.water) + ' ml'], ['Sueño', fmtNum(v.sleep, 1) + ' h'], ['Pasos', fmtInt(v.steps)]);
   return '<div class="prev-g">' + rows.map(x => '<span class="pv"><span>' + x[0] + '</span><b>' + (x[1] == null ? 'Tu médico' : x[1]) + '</b></span>').join('') + '</div>';
 }
