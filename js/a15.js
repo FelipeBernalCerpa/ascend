@@ -206,6 +206,8 @@ function openPlan() {
     hip: (v => v ? numText(v) : '')(latestOn('hip', tk)),
     goal: profileGoal(), pace: p.pace === 'moderado' ? 'moderado' : 'suave',
     physique: PHYSIQUES.some(x => x.k === p.physique) ? p.physique : 'general',
+    goalWeight: Number(p.goalWeight) > 0 ? numText(p.goalWeight) : '',
+    mealsDay: ['3', '4', '5', '6'].indexOf(String(p.mealsDay)) >= 0 ? String(p.mealsDay) : '',
     experience: EXPERIENCE.some(x => x.k === p.experience) ? p.experience : '',
     trainDays: TRAINDAYS.some(x => x.k === p.trainDays) ? p.trainDays : '',
     activity: ACTIVITY.some(a => a.k === p.activity) ? p.activity : '',
@@ -232,7 +234,7 @@ const icoFor = (f, k) => (PLAN_ICON[f] && PLAN_ICON[f][k]) || '•';
 
 /* Pasos del asistente. Cada uno es una pregunta. */
 function planSteps() {
-  return ['sex', 'age', 'body', 'goal', 'physique', 'experience', 'trainDays', 'activity', 'measures', 'diet', 'cond'];
+  return ['sex', 'age', 'body', 'goal', 'goalw', 'physique', 'experience', 'trainDays', 'meals', 'activity', 'measures', 'diet', 'cond'];
 }
 
 function planStepHTML(st, step) {
@@ -255,7 +257,18 @@ function planStepHTML(st, step) {
       const pace = i.goal && i.goal !== 'mantener';
       return '<h3 class="wiz-q">¿Qué quieres lograr?</h3><p class="wiz-help">Tu objetivo principal ahora.</p>' +
         bigGrid(GOALS.map(x => plBig('goal', x, i.goal === x.k, icoFor('goal', x.k))).join('')) +
-        (pace ? '<div class="field"><span class="lbl">¿Qué tan rápido?</span><div class="toggles">' + PACES.map(x => plTgl('pace', x, i.pace === x.k)).join('') + '</div></div>' : '');
+        (pace ? '<div class="field"><span class="lbl">¿Qué tan rápido?</span><div class="toggles">' + PACES.map(x => plTgl('pace', x, i.pace === x.k)).join('') + '</div>' +
+          '<p class="hint">' + (i.goal === 'bajar'
+            ? 'Suave: bajas despacio y cuidas el músculo. Rápido: bajas más rápido pero cuesta más sostenerlo.'
+            : 'Suave: subes músculo limpio, con poca grasa. Rápido: subes más rápido pero acumulas más grasa.') + '</p></div>' : '');
+    }
+    case 'goalw':
+      return '<h3 class="wiz-q">¿Cuál es tu peso objetivo?</h3><p class="wiz-help">Opcional. Con él dibujamos tu curva de progreso y una fecha estimada. Puedes saltarlo.</p>' +
+        '<div class="field big-field"><input type="text" inputmode="decimal" id="pl-goalWeight" data-pl="goalWeight" autocomplete="off" placeholder="kg" value="' + esc(i.goalWeight) + '"></div>';
+    case 'meals': {
+      const MD = [{ k: '3', label: '3 comidas', sub: 'Desayuno, almuerzo, cena' }, { k: '4', label: '4 comidas', sub: '+ 1 snack' }, { k: '5', label: '5 comidas', sub: '+ 2 snacks' }, { k: '6', label: '6 comidas', sub: 'Repartido en el día' }];
+      return '<h3 class="wiz-q">¿Cuántas comidas al día haces?</h3><p class="wiz-help">Para ayudarte a repartir mejor la proteína y las calorías.</p>' +
+        bigGrid(MD.map(x => plBig('mealsDay', x, i.mealsDay === x.k, '🍽️')).join(''));
     }
     case 'physique':
       return '<h3 class="wiz-q">¿Qué físico quieres?</h3><p class="wiz-help">El look al que apuntas. Guía tu entrenamiento.</p>' +
@@ -346,7 +359,7 @@ function planHow(i, r) {
   if (goal === 'musculo' || goal === 'subir') how.push('Come un poco por encima de tu gasto (ya está en tus calorías de arriba) y prioriza proteína en cada comida: sin ese extra, el músculo no crece aunque entrenes.');
   else if (goal === 'bajar' && !r.teen) how.push('Mantén la fuerza mientras bajas: así pierdes grasa y no músculo. Suma pasos y algo de cardio.');
   else how.push('Con fuerza constante y buena alimentación tu cuerpo se recompone: menos grasa y más músculo con el tiempo.');
-  how.push('Reparte la proteína en 3 o 4 comidas del día (huevos, pollo, carne, pescado, lácteos, legumbres): el cuerpo la aprovecha mejor así que toda de golpe.');
+  how.push('Reparte la proteína en ' + (i.mealsDay ? 'tus ' + i.mealsDay : '3 o 4') + ' comidas del día (huevos, pollo, carne, pescado, lácteos, legumbres): el cuerpo la aprovecha mejor así que toda de golpe.');
   how.push('Suma 2 o 3 sesiones de cardio o de tu deporte por semana (las artes marciales cuentan) por el corazón y la resistencia.');
   how.push('Duerme de 8 a 9 horas: el músculo se repara y crece mientras duermes, no en el gimnasio.');
   if (r.teen) how.push('Estás creciendo: enfócate en comer suficiente y entrenar con buena técnica. Nada de dietas restrictivas ni de entrenar hasta reventarte.');
@@ -403,7 +416,7 @@ function savePlan() {
   const r = st.res, i = st.in, tk = todayKey();
   S.profile = Object.assign({}, S.profile, {
     sex: i.sex, birth: i.birth, goal: i.goal, pace: i.pace, activity: i.activity,
-    diet: i.diet.slice(), cond: i.cond.slice(), physique: i.physique, experience: i.experience, trainDays: i.trainDays, onboarded: true,
+    diet: i.diet.slice(), cond: i.cond.slice(), physique: i.physique, experience: i.experience, trainDays: i.trainDays, mealsDay: i.mealsDay || null, goalWeight: (Number(parseNum(i.goalWeight)) > 0 ? Math.round(parseNum(i.goalWeight) * 10) / 10 : null), onboarded: true,
     plan: { at: tk, maint: r.maint, kcal: r.kcal == null ? null : r.kcal }
   });
   saveProfile();
