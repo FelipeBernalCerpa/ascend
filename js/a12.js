@@ -238,11 +238,54 @@ function compHTML() {
       '</div><p class="form-err">' + esc(S.formErr.comp || '') + '</p>' +
       '<button type="submit" class="btn" id="comp-save"' + ro() + '>Guardar medición</button></form>' + hist + '</section>';
 }
+function fmtMonthYear(d) { try { return d.toLocaleDateString('es-CO', { month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+function projCurveSVG(cur, tgt, tk, date) {
+  const lo = Math.min(cur, tgt), hi = Math.max(cur, tgt), pad = Math.max(1, (hi - lo) * 0.45);
+  const ylo = lo - pad, yhi = hi + pad, Y = v => 128 - ((v - ylo) / (yhi - ylo)) * 104;
+  const x0 = 26, x1 = 286, y0 = Y(cur), y1 = Y(tgt), cx = (x0 + x1) / 2;
+  const line = 'M' + x0 + ' ' + y0 + ' C ' + cx + ' ' + y0 + ', ' + cx + ' ' + y1 + ', ' + x1 + ' ' + y1;
+  const area = line + ' L ' + x1 + ' 138 L ' + x0 + ' 138 Z';
+  return '<svg class="proj" viewBox="0 0 312 152" width="100%" aria-hidden="true">' +
+    '<path d="' + area + '" fill="var(--accent-soft)" opacity=".75"/>' +
+    '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="' + x0 + '" cy="' + y0 + '" r="5" fill="var(--accent)"/>' +
+    '<circle cx="' + x1 + '" cy="' + y1 + '" r="5" fill="var(--accent)"/>' +
+    '<text x="' + x0 + '" y="' + (y0 - 10) + '" class="proj-t">' + fmtNum(cur, 1) + ' kg</text>' +
+    '<text x="' + x1 + '" y="' + (y1 - 10) + '" text-anchor="end" class="proj-t">' + fmtNum(tgt, 1) + ' kg</text>' +
+    '<text x="' + x0 + '" y="150" class="proj-x">Hoy</text>' +
+    '<text x="' + x1 + '" y="150" text-anchor="end" class="proj-x">' + fmtMonthYear(date) + '</text>' +
+  '</svg>';
+}
+function projCardHTML() {
+  const p = S.profile || {}, tk = todayKey();
+  const cur = latestOn('weight', tk), tgt = Number(p.goalWeight) || 0;
+  const age = ageOn(p.birth, tk), teen = age != null && age < 18;
+  const inp = '<div class="field"><label class="lbl" for="proj-target">Peso objetivo (kg)</label>' +
+    '<input type="text" inputmode="decimal" id="proj-target" data-projw autocomplete="off" value="' + (tgt ? esc(fmtNum(tgt, 1)) : '') + '"' + (S.readonly ? ' disabled' : '') + '></div>';
+  let body;
+  if (!cur) body = '<p class="empty">Registra tu peso (más abajo) para ver tu proyección.</p>';
+  else if (!tgt) body = '<p class="hint">Escribe tu peso objetivo arriba y te muestro la curva y una fecha estimada.</p>';
+  else if (Math.abs(tgt - cur) < 0.3) body = '<p class="hint">¡Ya estás en tu peso objetivo! 🎉 Mantén tus hábitos.</p>';
+  else {
+    const gain = tgt > cur;
+    let rate, caution = '';
+    if (gain) rate = 0.3;
+    else if (teen) { rate = 0.2; caution = '<p class="hint">Como aún estás creciendo, bajar de peso debería ser con tu médico o nutricionista. Esta curva es solo una referencia muy suave.</p>'; }
+    else rate = 0.45;
+    const weeks = Math.max(1, Math.ceil(Math.abs(tgt - cur) / rate));
+    const date = new Date(parseKey(tk).getTime() + weeks * 7 * 86400000);
+    body = projCurveSVG(cur, tgt, tk, date) +
+      '<p class="proj-sum">' + (gain ? 'Subir' : 'Bajar') + ' a <b>' + fmtNum(tgt, 1) + ' kg</b> · estimado <b>' + fmtMonthYear(date) + '</b> <small>(~' + weeks + ' semanas)</small></p>' +
+      caution +
+      '<p class="hint">Estimación a un ritmo sano de ~' + fmtNum(rate, 2) + ' kg/semana. Depende de tu constancia usando la app; no es una promesa.</p>';
+  }
+  return '<section class="card" id="card-proj"><div class="card-h"><h2>Tu progreso</h2><span class="meta">hacia tu meta</span></div>' + inp + body + '</section>';
+}
 function renderProgreso() {
   const root = $('#view-progreso');
   if (!root) return;
   S.charts = {};
-  swap(root, achievementsHTML() + anaCardHTML('gen') + weekHTML() + averagesHTML() + nutri7HTML() + measureHTML('weight') + compHTML() + bmiHTML() + measureHTML('height'));
+  swap(root, achievementsHTML() + anaCardHTML('gen') + projCardHTML() + weekHTML() + averagesHTML() + nutri7HTML() + measureHTML('weight') + compHTML() + bmiHTML() + measureHTML('height'));
   drawCharts(root);
 }
 

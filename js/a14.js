@@ -225,6 +225,14 @@ function onChange(e) {
     renderSalud();
     return;
   }
+  if (t.dataset.projw) {
+    const v = parseNum(t.value);
+    S.profile = Object.assign({}, S.profile);
+    if (v > 0) S.profile.goalWeight = Math.round(v * 10) / 10; else delete S.profile.goalWeight;
+    saveProfile();
+    renderProgreso();
+    return;
+  }
   if (t.id === 'height-date') { S.drafts[t.id] = t.value; renderProgreso(); return; }
   if (t.id === 'import-file') { importData(t); return; }
   if ((t.dataset.slotName || t.dataset.slotTime || t.dataset.set) && S.tab === 'ajustes') renderAjustes();

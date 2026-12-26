@@ -821,3 +821,12 @@ body{
 .mc-v small{font-family:var(--f-mono);color:var(--muted);font-weight:500;font-size:11px}
 .mc-bar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}
 .mc-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s ease}
+
+/* Curva de proyección de progreso (Progreso) */
+.proj{display:block;margin:4px 0 2px}
+.proj-t{fill:var(--fg);font-family:var(--f-mono);font-size:12px;font-weight:600}
+.proj-x{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.proj-sum{margin:6px 0 2px;font-size:15px;text-align:center}
+.proj-sum b{font-weight:750}
+.proj-sum small{color:var(--muted);font-family:var(--f-mono);font-size:12px}
+#card-proj .field{margin-bottom:8px}
